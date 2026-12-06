@@ -1,0 +1,16 @@
+[
+  {"text":"当耐力小于10时，增加10气","actions":["addQi"]},
+  {"text":"若hp小于100，则跳转“必杀”","actions":["gotoAndPlay"]},
+  {"text":"如果我方血量低于20，对方血量减1000","actions":["targetLoseHp"]},
+  {"text":"设置无敌和穿越","actions":["setAllowBeHit","setCross"]},
+  {"text":"关闭无敌和穿越","actions":["setAllowBeHit","setCross"]},
+  {"text":"吸附对方到元件“move_mc”，速度3","actions":["moveTarget"]},
+  {"text":"吸附对方到场景坐标(100,0)，速度3","actions":["moveTarget"]},
+  {"text":"停止吸附","actions":["moveTarget"]},
+  {"text":"通过u按键纽招13","actions":["setZhao1"]},
+  {"text":"纽3j","actions":["setAttack"]},
+  {"text":"纽sj2","actions":["setSkill1"]},
+  {"text":"设置穿透","pending":true},
+  {"text":"吸附对方","pending":true},
+  {"text":"把最近十次攻击的伤害求平均，并在结果超过80时跳到“追击”","pending":true}
+]

@@ -1,5 +1,6 @@
 # 战斗效果控制器
 
+
 通过 `EffectCtrl.I` 控制全局战斗效果。角色自身效果通常优先使用 `$effect_ctrler`，此类用于指定世界坐标、对象或全局演出。时长请按各接口标注的毫秒或秒填写。
 
 源码类：`net.play5d.game.bvn.ctrl.EffectCtrl`
@@ -7,7 +8,9 @@
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 // 3.0：在指定游戏坐标播放效果
 EffectCtrl.I.doEffectById("jump", 100, 0, 1);
@@ -76,7 +79,9 @@ EffectCtrl.I.doEffectById("jump", 100, 0, 1);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 var effectCtrl1 = EffectCtrl.I;
 ```
@@ -142,7 +147,9 @@ var effectCtrl1 = EffectCtrl.I;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 var fighter1 = parent.$fighter_ctrler.getTargetSP();
 if (fighter1 != null)
@@ -181,11 +188,12 @@ if (fighter1 != null)
 
 ```actionscript
 // 取得已加载的原版起跳效果配置，按指定坐标播放
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.data.EffectModel;
-import net.play5d.game.bvn.data.EffectVO;
+import flash.utils.getDefinitionByName;
 
-var effect1:EffectVO = EffectModel.I.getEffect("jump");
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+var EffectModel:* = getDefinitionByName("net.play5d.game.bvn.data::EffectModel");
+
+var effect1:* = EffectModel.I.getEffect("jump");
 var fighter1 = parent.$fighter_ctrler.getTargetSP();
 if (fighter1 != null)
 {
@@ -207,8 +215,11 @@ if (fighter1 != null)
 
 ```actionscript
 // 在 P1 当前人物上播放原版的持续火焰效果
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var fighter1 = GameCtrl.I.gameRunData.p1FighterGroup.currentFighter;
 if (fighter1 != null)
@@ -238,7 +249,9 @@ if (fighter1 != null)
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.shine(0xFFFFFF, 0.2);
 EffectCtrl.I.freeze(150); // 白光出现后冻结战斗 150 毫秒
@@ -255,7 +268,9 @@ EffectCtrl.I.freeze(150); // 白光出现后冻结战斗 150 毫秒
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.shine(0xFFFFFF, 0.2);
 ```
@@ -273,7 +288,9 @@ EffectCtrl.I.shine(0xFFFFFF, 0.2);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 // 3.3起：演出开始帧
 EffectCtrl.I.startShake(3, 2);
@@ -295,7 +312,9 @@ EffectCtrl.I.endShake();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.endShake();
 ```
@@ -318,7 +337,9 @@ EffectCtrl.I.endShake();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.shake(3, 2, 500); // 水平强度 3、竖直强度 2，持续 500 毫秒
 ```
@@ -341,7 +362,9 @@ EffectCtrl.I.shake(3, 2, 500); // 水平强度 3、竖直强度 2，持续 500 �
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 var display1 = parent.$fighter_ctrler.self;
 EffectCtrl.I.startShadow(display1, 0, 0, 0);
@@ -361,7 +384,9 @@ EffectCtrl.I.endShadow(display1);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.endShadow(parent.$fighter_ctrler.self);
 ```
@@ -378,8 +403,11 @@ EffectCtrl.I.endShadow(parent.$fighter_ctrler.self);
 
 ```actionscript
 // 必杀演出的开始与结束调用分别放在对应帧中；开始和结束针对同一个人物
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var fighter1 = GameCtrl.I.gameRunData.p1FighterGroup.currentFighter;
 // 在 P1 人物的演出开始帧执行
@@ -408,8 +436,11 @@ EffectCtrl.I.endBisha();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 // 3.0：结束演出
 EffectCtrl.I.endBisha();
@@ -431,8 +462,11 @@ EffectCtrl.I.endBisha();
 
 ```actionscript
 // 变身演出的开始与结束调用分别放在对应帧中；开始和结束针对同一个人物
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var fighter1 = GameCtrl.I.gameRunData.p1FighterGroup.currentFighter;
 // 在 P1 人物的演出开始帧执行
@@ -461,8 +495,11 @@ EffectCtrl.I.endWanKai();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 // 3.0：结束演出
 EffectCtrl.I.endWanKai();
@@ -483,7 +520,9 @@ EffectCtrl.I.endWanKai();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.jumpEffect(100, 0);
 ```
@@ -499,7 +538,9 @@ EffectCtrl.I.jumpEffect(100, 0);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.jumpAirEffect(100, -80);
 ```
@@ -515,7 +556,9 @@ EffectCtrl.I.jumpAirEffect(100, -80);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.touchFloorEffect(100, 0);
 ```
@@ -531,7 +574,9 @@ EffectCtrl.I.touchFloorEffect(100, 0);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.hitFloorEffect(0, 100, 0);
 ```
@@ -547,7 +592,9 @@ EffectCtrl.I.hitFloorEffect(0, 100, 0);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.slowDown(2, 1000); // 按 2 倍慢放倍率演出 1000 毫秒后自动恢复
 
@@ -568,7 +615,9 @@ EffectCtrl.I.slowDownResume();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 // 3.5起：背景模糊持续 1000 毫秒
 EffectCtrl.I.bgBlur(8, 8, 1000);
@@ -590,7 +639,9 @@ EffectCtrl.I.cancelBgBlur();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.cancelBgBlur();
 ```
@@ -606,7 +657,9 @@ EffectCtrl.I.cancelBgBlur();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.slowDownResume();
 ```
@@ -622,7 +675,9 @@ EffectCtrl.I.slowDownResume();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.BGEffect("kobg", 2); // 显示原版 KO 背景效果，时长限制为 2 秒
 ```
@@ -641,7 +696,9 @@ EffectCtrl.I.BGEffect("kobg", 2); // 显示原版 KO 背景效果，时长限制
 
 ```actionscript
 // 先登记回调，再开始冻结；本次冻结结束时闪白
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 function onFreezeOver1():void
 {
@@ -663,8 +720,11 @@ EffectCtrl.I.freeze(150);
 
 ```actionscript
 // 幽步演出的开始与结束调用分别放在对应帧中；开始和结束针对同一个人物
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var fighter1 = GameCtrl.I.gameRunData.p1FighterGroup.currentFighter;
 // 在 P1 人物的演出开始帧执行
@@ -693,8 +753,11 @@ EffectCtrl.I.endGhostStep();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 // 3.0：结束演出
 EffectCtrl.I.endGhostStep();
@@ -719,8 +782,11 @@ EffectCtrl.I.endGhostStep();
 ```actionscript
 // 3.3起：为 P1 当前人物设置蓝色发光滤镜，并在演出结束时移除
 import flash.filters.GlowFilter;
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var fighter1 = GameCtrl.I.gameRunData.p1FighterGroup.currentFighter;
 EffectCtrl.I.startFilter(fighter1, new GlowFilter(0x66CCFF, 1, 8, 8));
@@ -742,8 +808,11 @@ EffectCtrl.I.endFilter(fighter1);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var fighter1 = GameCtrl.I.gameRunData.p1FighterGroup.currentFighter;
 EffectCtrl.I.endFilter(fighter1);
@@ -762,7 +831,9 @@ EffectCtrl.I.endFilter(fighter1);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 // 3.8开发：按默认配置创建黑白闪冲击效果
 EffectCtrl.I.createImpactEffect();
@@ -784,7 +855,9 @@ EffectCtrl.I.clearImpactEffects();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.EffectCtrl;
+import flash.utils.getDefinitionByName;
+
+var EffectCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl");
 
 EffectCtrl.I.clearImpactEffects();
 ```

@@ -1,5 +1,6 @@
 # 游戏场景
 
+
 通过 `GameCtrl.I.gameState` 访问当前战斗场景。场景坐标与角色 MovieClip 内的局部坐标不同，转换时使用下方的坐标方法。
 
 源码类：`net.play5d.game.bvn.state.GameState`
@@ -7,7 +8,9 @@
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var target1 = parent.$fighter_ctrler.getTargetSP();
 if (target1 != null)
@@ -33,7 +36,9 @@ if (target1 != null)
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var camera1 = GameCtrl.I.gameState.camera;
 ```
@@ -53,7 +58,9 @@ var camera1 = GameCtrl.I.gameState.camera;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var gameLayer1 = GameCtrl.I.gameState.gameLayer;
 ```
@@ -69,7 +76,9 @@ var gameLayer1 = GameCtrl.I.gameState.gameLayer;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var map1 = GameCtrl.I.gameState.getMap();
 ```
@@ -87,8 +96,11 @@ var map1 = GameCtrl.I.gameState.getMap();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
-import net.play5d.game.bvn.fighter.Bullet;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
+
+var Bullet:* = getDefinitionByName("net.play5d.game.bvn.fighter::Bullet");
 
 // 3.3起：演出开始时隐藏场内飞行道具
 GameCtrl.I.gameState.setVisibleByClass(Bullet, false);
@@ -110,7 +122,9 @@ GameCtrl.I.gameState.setVisibleByClass(Bullet, true);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 // 3.5起：使用本局保存的同一个 FighterVO 对象查找场内人物
 var data1 = GameCtrl.I.gameRunData.p1FighterGroup.currentFighterVO;
@@ -130,7 +144,9 @@ if (fighter1 != null)
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var display1 = GameCtrl.I.gameState.display;
 ```
@@ -148,7 +164,9 @@ var display1 = GameCtrl.I.gameState.display;
 ```actionscript
 // 取得对方头顶附近的位置，供场景显示层上的提示或标记定位
 import flash.geom.Point;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var target1 = parent.$fighter_ctrler.getTargetSP();
 if (target1 != null)
@@ -177,7 +195,9 @@ if (target1 != null)
 
 ```actionscript
 // 恢复场内游戏对象的显示；遍历写法同时适用于 Array 与 Vector 返回值
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 for each (var sprite1 in GameCtrl.I.gameState.getGameSprites())
 {
@@ -235,7 +255,9 @@ for each (var sprite1 in GameCtrl.I.gameState.getGameSprites())
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 // 人物演出开始帧
 GameCtrl.I.gameState.cameraFocusOne(parent.$fighter_ctrler.self);
@@ -255,7 +277,9 @@ GameCtrl.I.gameState.cameraResume();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.cameraResume();
 ```
@@ -272,7 +296,9 @@ GameCtrl.I.gameState.cameraResume();
 
 ```actionscript
 import flash.geom.Rectangle;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var target1 = parent.$fighter_ctrler.getTargetSP();
 if (target1 != null)
@@ -299,7 +325,9 @@ GameCtrl.I.gameState.clearDrawGameRect();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.clearDrawGameRect();
 ```

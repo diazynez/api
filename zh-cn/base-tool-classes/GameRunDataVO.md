@@ -1,5 +1,6 @@
 # 对局数据
 
+
 通过 `GameCtrl.I.gameRunData` 读取本局状态。这些字段由开场、计时和回合结束流程维护；手动写入胜场或回合字段不会自动执行对应的结算流程。
 
 源码类：`net.play5d.game.bvn.data.GameRunDataVO`
@@ -7,7 +8,9 @@
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var round1:int = GameCtrl.I.gameRunData.round;
 var p1Wins1:int = GameCtrl.I.gameRunData.p1Wins;
@@ -24,7 +27,9 @@ var p1Wins1:int = GameCtrl.I.gameRunData.p1Wins;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var p1FighterGroup1 = GameCtrl.I.gameRunData.p1FighterGroup;
 ```
@@ -38,7 +43,9 @@ var p1FighterGroup1 = GameCtrl.I.gameRunData.p1FighterGroup;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var p2FighterGroup1 = GameCtrl.I.gameRunData.p2FighterGroup;
 ```
@@ -60,7 +67,9 @@ var p2FighterGroup1 = GameCtrl.I.gameRunData.p2FighterGroup;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var map1 = GameCtrl.I.gameRunData.map;
 ```
@@ -74,7 +83,9 @@ var map1 = GameCtrl.I.gameRunData.map;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var p1Wins1:int = GameCtrl.I.gameRunData.p1Wins;
 ```
@@ -88,7 +99,9 @@ var p1Wins1:int = GameCtrl.I.gameRunData.p1Wins;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var p2Wins1:int = GameCtrl.I.gameRunData.p2Wins;
 ```
@@ -102,7 +115,9 @@ var p2Wins1:int = GameCtrl.I.gameRunData.p2Wins;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var lastWinnerTeam1 = GameCtrl.I.gameRunData.lastWinnerTeam;
 ```
@@ -116,7 +131,9 @@ var lastWinnerTeam1 = GameCtrl.I.gameRunData.lastWinnerTeam;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var lastWinner1 = GameCtrl.I.gameRunData.lastWinner;
 ```
@@ -132,7 +149,9 @@ var lastWinner1 = GameCtrl.I.gameRunData.lastWinner;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var lastLoser1 = GameCtrl.I.gameRunData.lastLoser;
 ```
@@ -164,7 +183,9 @@ var lastLoser1 = GameCtrl.I.gameRunData.lastLoser;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var round1:int = GameCtrl.I.gameRunData.round;
 ```
@@ -178,7 +199,9 @@ var round1:int = GameCtrl.I.gameRunData.round;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var gameTime1:int = GameCtrl.I.gameRunData.gameTime;
 ```
@@ -192,7 +215,9 @@ var gameTime1:int = GameCtrl.I.gameRunData.gameTime;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var gameTimeMax1:int = GameCtrl.I.gameRunData.gameTimeMax;
 ```
@@ -206,7 +231,9 @@ var gameTimeMax1:int = GameCtrl.I.gameRunData.gameTimeMax;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var isTimerOver1:Boolean = GameCtrl.I.gameRunData.isTimerOver;
 ```
@@ -220,7 +247,9 @@ var isTimerOver1:Boolean = GameCtrl.I.gameRunData.isTimerOver;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var isDrawGame1:Boolean = GameCtrl.I.gameRunData.isDrawGame;
 ```
@@ -236,7 +265,9 @@ var isDrawGame1:Boolean = GameCtrl.I.gameRunData.isDrawGame;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var fighter1 = GameCtrl.I.gameRunData.p1FighterGroup.currentFighter;
 var wins1:int = GameCtrl.I.gameRunData.getWins(fighter1);

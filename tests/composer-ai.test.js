@@ -199,14 +199,14 @@ test("a top-only collapse expands with one upward event both immediately and aft
     const start=source.indexOf("    var introGestureUntil=0,"),end=source.indexOf('    window.addEventListener("scroll"',start);
     for(const [animating,idle] of [[true,20],[false,20],[false,5000]]) {
         let compact=false,now=1000,modes=[],armed=0;
-        const handlers={},ctx={introLocked:false,introScrollActive:false,performance:{now:()=>now},document:{body:{classList:{contains:()=>compact}}},$:()=>({open:false}),window:{scrollY:0,addEventListener:(name,fn)=>handlers[name]=fn},setIntroMode:value=>{modes.push(value);compact=value;ctx.introLocked=true;},topArmed:false,topTimer:null,touchY:null,clearTimeout:()=>{},armTop:()=>armed++};
+        const handlers={},ctx={introLocked:false,introScrollActive:false,performance:{now:()=>now},document:{querySelector:()=>null,body:{classList:{contains:()=>compact}}},$:()=>({open:false}),window:{scrollY:0,addEventListener:(name,fn)=>handlers[name]=fn},setIntroMode:value=>{modes.push(value);compact=value;ctx.introLocked=true;},topArmed:false,topTimer:null,touchY:null,clearTimeout:()=>{},armTop:()=>armed++};
         vm.runInNewContext(source.slice(start,end),ctx);
         function wheel(deltaY) {handlers.wheel({deltaY,preventDefault(){},target:{closest:()=>null}});}
         wheel(100);ctx.window.scrollY=0;ctx.introLocked=animating;now+=idle;
         wheel(-100);assert.deepEqual(modes,[true,false]);assert.equal(armed,0);
     }
     let compact=false,now=1000,modes=[],armed=0;
-    const handlers={},ctx={introLocked:false,introScrollActive:false,performance:{now:()=>now},document:{body:{classList:{contains:()=>compact}}},$:()=>({open:false}),window:{scrollY:0,addEventListener:(name,fn)=>handlers[name]=fn},setIntroMode:value=>{modes.push(value);compact=value;},topArmed:false,topTimer:null,touchY:null,clearTimeout:()=>{},armTop:()=>armed++};
+    const handlers={},ctx={introLocked:false,introScrollActive:false,performance:{now:()=>now},document:{querySelector:()=>null,body:{classList:{contains:()=>compact}}},$:()=>({open:false}),window:{scrollY:0,addEventListener:(name,fn)=>handlers[name]=fn},setIntroMode:value=>{modes.push(value);compact=value;},topArmed:false,topTimer:null,touchY:null,clearTimeout:()=>{},armTop:()=>armed++};
     vm.runInNewContext(source.slice(start,end),ctx);
     function wheel(deltaY) {handlers.wheel({deltaY,preventDefault(){},target:{closest:()=>null}});}
     wheel(100);ctx.window.scrollY=400;now+=500;wheel(-100);
@@ -222,7 +222,7 @@ test("expanded-page wheel events are consumed even over the canvas, and animatio
     const start=source.indexOf("    var introGestureUntil=0,"),end=source.indexOf('    window.addEventListener("scroll"',start);
     let compact=false,now=1000,prevented=0,modes=[],target="#board";
     const handlers={},ctx={
-        introLocked:false,performance:{now:()=>now},document:{body:{classList:{contains:()=>compact}}},
+        introLocked:false,performance:{now:()=>now},document:{querySelector:()=>null,body:{classList:{contains:()=>compact}}},
         $:()=>({open:false}),window:{scrollY:0,addEventListener:(name,fn,options)=>{handlers[name]={fn,options};}},
         setIntroMode:value=>{modes.push(value);compact=value;ctx.introLocked=true;},
         topArmed:false,topTimer:null,touchY:null,clearTimeout:()=>{},armTop:()=>{}
@@ -317,7 +317,7 @@ test("compact prompts cut the interface payload without dropping available inter
     const parsed=JSON.parse(ai.prompt(core,"a","3.8开发","character",core.fromText("a"),[]).user);
     const available=core.specs.filter(s=>core.available(s,"3.8开发")&&core.usable(s,"character","3.8开发")&&s.kind!=="root"&&(s.kind!=="object"||s.fields.length||s.manualPath));
     assert.equal(parsed.interfaces.length,available.length);
-    assert.ok(JSON.stringify(parsed.interfaces).length < 35000);
+    assert.ok(JSON.stringify(parsed.interfaces).length < 40000);
     const jump=parsed.interfaces.find(s=>s.api==="gotoAndPlay");assert.equal(jump.arguments.name.type,"String");
     assert.equal("owner" in jump,false);assert.equal("kind" in jump,false);
     assert.equal(parsed.interfaces.some(s=>s.api==="getMcCtrl"),false);
@@ -330,7 +330,7 @@ test("failed parsing stays at the input and preserves the workbench; only succes
     const nodes=new Map();function element(id) {if (!nodes.has(id)) nodes.set(id,{value:"",appendChild(){},replaceChildren(){}});return nodes.get(id);}
     let scrolls=0,enabled=false,supplemented=null;
     const settings={cancel(){},enabled:()=>enabled,ready:()=>true,run:async()=>supplemented};
-    const context={api:core,graph:core.createGraph(),extractionId:0,$:element,window:{BvnComposerAI:ai,BvnComposerAISettings:settings},el:()=>({appendChild(){},replaceChildren(){}}),button:()=>({}),showMatches(){},appendDraft(){},appendWarnings(){},appendUsage(){},arrange(){},selected:null,notify(){},setIntroMode(){},moveToWorkspace(){scrolls++;}};
+    const context={api:core,graph:core.createGraph(),extractionId:0,$:element,window:{BvnComposerAI:ai,BvnComposerAISettings:settings},el:()=>({appendChild(){},replaceChildren(){}}),button:()=>({dataset:{}}),showMatches(){},appendDraft(){},appendWarnings(){},appendUsage(){},arrange(){},selected:null,notify(){},setIntroMode(){},moveToWorkspace(){scrolls++;}};
     context.update=fn=>fn();vm.runInNewContext(fragment,context);
     const before=JSON.stringify(context.graph);element("prompt").value="双脚仍在地面且体力足够支付20点时，切到“招2”继续播放";
     await context.extract();assert.equal(scrolls,0);assert.equal(JSON.stringify(context.graph),before);

@@ -1,8 +1,9 @@
 (function (root, factory) {
-    var api = factory();
+    var concepts = typeof module === "object" && module.exports ? require("./api-concepts.js") : root.BvnApiConcepts;
+    var api = factory(concepts);
     if (typeof module === "object" && module.exports) module.exports = api;
     else root.BvnSearchAliases = api;
-}(typeof globalThis !== "undefined" ? globalThis : this, function () {
+}(typeof globalThis !== "undefined" ? globalThis : this, function (concepts) {
     "use strict";
 
     // Each group names one concept; distinct game mechanics stay in separate groups
@@ -24,6 +25,7 @@
         ["伤害倍率", "攻击力倍数"]
     ];
 
+
     function expand(keywords) {
         var result = [], seen = Object.create(null);
         function add(word) {
@@ -35,6 +37,9 @@
             groups.forEach(function (group) {
                 if (group.some(function (word) { return word.toLowerCase() === keyword.toLowerCase(); })) group.forEach(add);
             });
+        });
+        if (concepts) keywords.forEach(function (keyword) {
+            concepts.entries.filter(function (entry) {return entry.terms.some(function (word) {return word.toLowerCase() === keyword.toLowerCase();});}).forEach(function (entry) {entry.terms.concat(entry.members).forEach(add);});
         });
         return result;
     }

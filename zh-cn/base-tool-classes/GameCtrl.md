@@ -19,9 +19,10 @@ var gameCtrl1 = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCt
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
 
-var gameCtrl1 = GameCtrl.I;
+
+var gameCtrl1:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl").I;
 ```
 
 > ###### gameState

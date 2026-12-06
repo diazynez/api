@@ -289,3 +289,13 @@ html.intro-expanded #page-scroll, .intro-initializing #page-scroll { display: no
 .ai-dialog .ai-remember { display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
 .ai-storage-help { display: block; font-size: 11px; line-height: 1.6; opacity: .7; margin: 6px 0; }
 @media (max-width: 480px) { .ai-form-heading { padding: 14px 18px; } .ai-form-body { padding: 0 18px 18px; } .ai-form-grid { grid-template-columns: minmax(0, 1fr); } .ai-form-footer { padding: 14px 18px; align-items: stretch; } }
+
+.blueprint { margin-top: 16px; }
+.blueprint > summary { cursor: pointer; padding: 12px 4px; font-weight: 600; }
+.composer-help { margin: 18px 0; font-size: 12px; line-height: 1.8; }
+.composer-help summary { cursor: pointer; }
+#code-state { flex: 1; text-align: right; }
+.code-section { scroll-margin-top: 12px; }
+
+.composer-examples { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.composer-examples th, .composer-examples td { padding: 8px 12px; border: 1px solid var(--mono-tint2); text-align: left; }

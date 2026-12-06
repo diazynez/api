@@ -25,6 +25,8 @@
         return (match[(offset || 1) + 1] || "").split(/继续播(?:放)?|停止播(?:放)?|并|然后|接着|的代码|的写法|有吗|怎么|咋/)[0].trim();
     }
     var attributes = { 血: "Hp", 血量: "Hp", 生命值: "Hp", 耐力: "Energy", 体力: "Energy", 气量: "Qi", 气: "Qi", 伤害: "Power", 攻击力: "Power", 威力: "Power", 硬直时间: "HurtTime", 硬直: "HurtTime", 僵直: "HurtTime", 横向受力: "Hitx", 水平受力: "Hitx", 竖直受力: "Hity", 纵向受力: "Hity" };
+    var resourceNames="耐力|体力|血量|生命值|气量|气|hp(?![A-Za-z0-9_])|energy(?![A-Za-z0-9_])|qi(?![A-Za-z0-9_])";
+    function resourceKey(name) {return /^(?:耐力|体力|energy)$/i.test(name) ? "getEnergy" : /^(?:气量|气|qi)$/i.test(name) ? "qi" : "hp";}
     var operations = { 回: "add", 掉: "subtract", 设到: "set", 调到: "set", 要: "set", 设成: "set", 置为: "set", 改到: "set", 设: "set", 给: "give", 恢复: "add", 回复: "add", 消耗: "subtract", 扣: "subtract", 增加: "add", 提高: "add", 提升: "add", 加上: "add", 加: "add", 减少: "subtract", 降低: "subtract", 减去: "subtract", 扣除: "subtract", 减: "subtract", 设置为: "set", 设为: "set", 修改为: "set", 调整为: "set", 设置: "set", 改成: "set", 改为: "set", 调成: "set", 为: "set" };
     var bindings = { SJ: ["setSkill1", "砍技1"], WJ: ["setSkill2", "砍技2"], U: ["setZhao1", "招1"], SU: ["setZhao2", "招2"], WU: ["setZhao3", "招3"], ADJ: ["setCatch1", "摔1"], ADU: ["setCatch2", "摔2"], J:["setAttack","砍1"], K:["setJump","跳"], L:["setDash","瞬步"], I:["setBisha","必杀"], WI:["setBishaUP","上必杀"], SI:["setBishaSUPER","超必杀"], KJ:["setAttackAIR","跳砍"], KU:["setSkillAIR","跳招"], KI:["setBishaAIR","空中必杀"] };
     var bindingAliases = {"招1":"U","招2":"SU","招3":"WU","砍技1":"SJ","砍技2":"WJ",ZH1:"U",ZH2:"SU",ZH3:"WU",ZHAO1:"U",ZHAO2:"SU",ZHAO3:"WU",SKILL1:"SJ",SKILL2:"WJ","↓J":"SJ","↑J":"WJ","↓U":"SU","↑U":"WU","↓I":"SI","↑I":"WI"};
@@ -248,6 +250,8 @@
         }
         function condition(key, operator, value, m, params) {
             if (registrationRanges.some(function (span) {return m.index < span[1] && m.index+m[0].length > span[0];})) return;
+            var prefix=text.slice(0,m.index).match(/(?:如果|当|若)\s*$/);
+            if (prefix) m=Object.assign({},m,{index:m.index-prefix[0].length,0:prefix[0]+m[0]});
             conditions.push({ key: key, operator: operator, value: value, evidence: m[0], position: m.index, params: params || {} }); consume(m);
         }
         function scan(re, fn) {
@@ -273,6 +277,7 @@
         if (/命中|打中|击中|justHit/.test(intentText)) suggest(["justHit", "goFrame"]);
         if (/转向|转身|朝向|面向/.test(intentText)) suggest(["setDirectToTarget", "setDirectReverse"]);
         if (/重力|下落/.test(intentText)) suggest(["setApplyG"]);
+        if (/穿越|穿透|穿过身体/.test(intentText)) suggest(["setCross"]);
         if (/无敌/.test(intentText)) suggest(["setAllowBeHit", "isAllowBeHit"]);
         if (/冷却|\bCD\b/i.test(intentText)) suggest(["setCD"]);
         if (/攻击面|伤害|攻击力|硬直/.test(intentText)) suggest(["getHitVO", "setPower", "setHurtTime"]);
@@ -283,7 +288,26 @@
             result.notes.push(blackoutLogic ? "黑幕中的动画与判定涉及更新时机，请结合动作帧脚本查看相关接口" : "排查需要对应的帧脚本和触发时机，可先查看下方相关接口");
             return result;
         }
-        scan(/(?:逐帧|每(?:一)?帧)(?:执行|检测|判断)?|持续(?:地)?(?:执行|检测|判断)?|一直(?:执行|检测|判断)?/ , function (m) { result.repeat = true; consume(m); });
+        [
+            ["(?:移动)?速度(?:增加|提高|提升)|加速","speedUp","upVal"],
+            ["攻击倍率(?:增加|提高|提升)","attackUp","rateVal"],
+            ["防御倍率(?:增加|提高|提升)","defenseUp","upVal"],
+            ["(?:移动)?速度(?:减少|降低)|减速","speedDown","downVal"],
+            ["攻击倍率(?:减少|降低)","attackDown","rateVal"],
+            ["防御值(?:减少|降低)","defenseDown","downVal"]
+        ].forEach(function (row) {
+            matches("(?:临时|限时)?(?:"+row[0]+")\\s*"+number+"\\s*[,，、\\s]*(?:持续|维持)\\s*"+number+"\\s*(?:秒|s)(?![A-Za-z])",function (m) {
+                var params={hold:numeric(m[2])};params[row[2]]=numeric(m[1]);action(row[1],params,m);
+            });
+        });
+        matches("播放(?:声音|语音)\\s*(?:ID|编号)?\\s*(\\d+)(?![A-Za-z0-9_])",function (m) {action("playVoice",{id:Number(m[1]),rate:1},m);});
+        scan(/播放(起跳|跳跃|空中跳|二段跳|落地)特效/,function (m) {action(m[1] === "落地" ? "effectTouchFloor" : /空中|二段/.test(m[1]) ? "effectJumpAir" : "effectJump",{},m);});
+        scan(/(?:允许|开启|禁止|关闭)穿过(?:地图)?平台/,function (m) {action("isAllowCrossFloor",{b:! /禁止|关闭/.test(m[0])},m);});
+        scan(/开启锁血|停止掉血|恢复掉血|关闭锁血/,function (m) {action("writeIsAllowLoseHP",{value:/恢复|关闭/.test(m[0])},m);});
+        scan(/(?:逐帧|每(?:一)?帧)(?:执行|检测|判断)?|持续(?:地)?(?:执行|检测|判断)?|一直(?:执行|检测|判断)?/ , function (m) {
+            if (claimed.some(function (span) {return m.index >= span[0] && m.index+m[0].length <= span[1];})) return;
+            result.repeat = true; consume(m);
+        });
         scan(/(?:使用|用)?(?:delayCall|setAnimateFrameOut)(?:循环)?/, function (m) { result.repeat = true; result.scheduler = /setAnimate/.test(m[0]) ? "animate" : "delay"; consume(m); });
         var actionAliases = { "招1":"zhao1", "招2":"zhao2", "招3":"zhao3", "砍技1":"skill1", "砍技2":"skill2", "跳招":"skillAIR", "跳砍":"attackAIR", "空中必杀":"bishaAIR", "超必杀":"bishaSUPER", "上必杀":"bishaUP", "必杀":"bisha", "普通攻击":"attack", "普攻":"attack", "防御":"defense", "跳跃":"jump", "瞬步":"dash", "变身":"waiKai", "左移":"moveLeft", "右移":"moveRight", "U":"zhao1", "SU":"zhao2", "WU":"zhao3", "SJ":"skill1", "WJ":"skill2", "J":"attack", "K":"jump", "L":"dash", "I":"bisha", "WI":"bishaUP", "SI":"bishaSUPER", "KU":"skillAIR", "KJ":"attackAIR", "KI":"bishaAIR", "ADJ":"catch1", "ADU":"catch2", "JK":"waiKai", "WJK":"waiKaiW", "SJK":"waiKaiS", "zhao1":"zhao1", "zhao2":"zhao2", "zhao3":"zhao3", "attack":"attack", "skill1":"skill1", "skill2":"skill2" };
         Object.keys(bindingAliases).forEach(function (alias) {if (actionAliases[bindingAliases[alias]]) actionAliases[alias] = actionAliases[bindingAliases[alias]];});
@@ -307,8 +331,8 @@
             result.notes.push("这是素材或编辑器操作需求，请描述要由脚本实现的效果"); return result;
         }
 
-        matches("(耐力|体力|血量|生命值|气量|气)\\s*(?:(?:范围|数值)\\s*)?(?:介于|处于|位于|落在|范围在|范围为|在|为|是)?\\s*"+number+"\\s*(%|格|点)?\\s*(?:到|至|和|与|~|～|—|-)\\s*"+number+"\\s*(%|格|点)?(?:之间|范围内|区间内|范围|区间)?(?:[（(]([^）)]+)[）)])?",function (m) {
-            var key=/耐力|体力/.test(m[1]) ? "getEnergy" : /气/.test(m[1]) ? "qi" : "hp", unit=m[5] || m[3] || "", bounds=m[6] || "";
+        matches("("+resourceNames+")\\s*(?:(?:范围|数值)\\s*)?(?:介于|处于|位于|落在|范围在|范围为|在|为|是)?\\s*"+number+"\\s*(%|格|点)?\\s*(?:到|至|和|与|~|～|—|-)\\s*"+number+"\\s*(%|格|点)?(?:之间|范围内|区间内|范围|区间)?(?:[（(]([^）)]+)[）)])?",function (m) {
+            var key=resourceKey(m[1]), unit=m[5] || m[3] || "", bounds=m[6] || "";
             if (m[3] && m[5] && m[3] !== m[5] || unit === "%" && key !== "hp" || unit === "格" && key !== "qi") {blocked("区间两端需要使用同一种有效单位");consume(m);return;}
             if (bounds && !/^(?:(?:含|包含|不含|不包含)(?:下限|上限|两端|两侧)[，,、\s]*)+$/.test(bounds)) {blocked("请用包含下限、包含上限或不含两端说明区间边界");consume(m);return;}
             var lo=true,hi=true;
@@ -320,8 +344,8 @@
         ["足够", "足以", "够", "不够", "不足以"].forEach(function (word) {
             ["", "支付", "消耗", "扣除", "扣", "使用"].forEach(function (verb) { operators[word + verb] = word.startsWith("不") ? "<" : ">="; });
         });
-        matches("(耐力|体力|血量|生命值|气量|气)\\s*(" + Object.keys(operators).sort(function (a, b) { return b.length - a.length; }).join("|") + "|>=|<=|==|!=|>|<)\\s*" + number + "(?![零〇一二两三四五六七八九十百千半\\d.])\\s*(%|格|点)?", function (m) {
-            var key = /耐力|体力/.test(m[1]) ? "getEnergy" : /气/.test(m[1]) ? "qi" : "hp";
+        matches("("+resourceNames+")\\s*(" + Object.keys(operators).sort(function (a, b) { return b.length - a.length; }).join("|") + "|>=|<=|==|!=|>|<)\\s*" + number + "(?![零〇一二两三四五六七八九十百千半\\d.])\\s*(%|格|点)?", function (m) {
+            var key = resourceKey(m[1]);
             if (m[4] === "%" && key !== "hp") { blocked("比例条件目前支持血量，请把耐力或气量换成具体数值"); return; }
             if (m[4] === "格" && key !== "qi") { blocked("格数换算目前用于气量，请为这项属性填写具体数值"); return; }
             condition(m[4] === "%" ? "hpRate" : key, operators[m[2]] || m[2], String(numeric(m[3]) * (m[4] === "%" ? .01 : m[4] === "格" ? 100 : 1)), m);
@@ -560,6 +584,31 @@
         });
         scan(/(?:取消|关闭|关掉|关|禁用|不受|不受制于)(?:重力)|(?:开启|恢复|受)(?:重力)/, function (m) { action("setApplyG", { value: !/取消|关闭|关掉|关|禁用|不受/.test(m[0]) }, m); });
         scan(/重力(?:先|暂时|现在)?(?:取消|关闭|关掉|关|禁用|开启|恢复|启用)(?:了)?/, function (m) { action("setApplyG", { value: /开启|恢复|启用/.test(m[0]) }, m); });
+        matches("(设置|开启|允许|取消|关闭|结束|禁止|不允许)(无敌|身体穿越|穿越|身体穿透)(?:\\s*(?:和|与|以及|及)\\s*(?:无敌|身体穿越|穿越|身体穿透))*",function (m) {
+            var enabled=! /取消|关闭|结束|禁止|不允许/.test(m[1]), names=/无敌|身体穿越|穿越|身体穿透/g, part;
+            while ((part=names.exec(m[0]))) {
+                var offset=part.index === m[1].length ? 0 : part.index;
+                action(part[0] === "无敌" ? "setAllowBeHit" : "setCross",part[0] === "无敌" ? {value:!enabled} : {v:enabled},{index:m.index+offset,0:m[0].slice(offset,part.index+part[0].length)});
+            }
+        });
+        scan(/(?:取消|关闭|结束|禁止|不允许)(?:身体)?穿越|(?:设置|开启|允许)(?:身体)?穿越|(?:设置|开启|允许)?穿过(?:对方|人物)?身体|(?:设置|开启)身体穿透/,function (m) {action("setCross",{v:! /取消|关闭|结束|禁止|不允许/.test(m[0])},m);});
+        if (/穿透/.test(intentText) && !result.actions.some(function (a) {return a.key === "setCross";})) {suggest(["setCross"]);blocked("穿透的含义还不明确：是穿过人物身体、地图地形，还是攻击命中后的贯穿？");}
+        scan(/(?:停止|结束|取消)(?:吸附|吸引)(?:对方|对手|目标)?/,function (m) {action("moveTarget",{params:"null"},m);});
+        matches("(?:吸附|吸引|拉近)(?:对方|对手|目标)?(?:到|至)(?:元件|实例)\\s*"+label+"(?:[，,\\s]*(?:吸附)?速度(?:为|是)?\\s*"+number+")?",function (m) {
+            var config={followmc:frame(m)};if (m[3] !== undefined) config.speed=numeric(m[3]);
+            action("moveTarget",{params:JSON.stringify(config)},m);
+            if (m[3] === undefined) result.warnings.push("未指定吸附速度，将直接定位到元件中心；若要逐渐吸引，请填写速度");
+        });
+        scan(/(?:吸附|吸引)(?:对方|对手|目标)?(?:到|至)(?:场景)?坐标\s*[（(]\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)\s*[）)](?:[，,\s]*速度(?:为|是)?\s*(-?\d+(?:\.\d+)?))?/,function (m) {
+            var config={x:Number(m[1]),y:Number(m[2])};if (m[3] !== undefined) config.speed=Number(m[3]);
+            action("moveTarget",{params:JSON.stringify(config)},m);
+            if (m[3] === undefined) result.warnings.push("未指定吸附速度，将直接定位到指定场景坐标");
+        });
+        scan(/(?:吸附|吸引|拉近)(?:对方|对手|目标)?/,function (m) {
+            if (claimed.some(function (span) {return m.index >= span[0] && m.index < span[1];})) return;
+            suggest(["moveTarget"]);action("moveTarget",{params:""},m);
+            result.notes.push("已找到吸附接口；请补充场景坐标或元件实例名，以及速度。例如：吸附对方到元件“move_mc”，速度3");
+        });
         scan(/(?:开启|设置|进入|设为)无敌|(?:取消|关闭|结束)无敌/, function (m) { action("setAllowBeHit", { value: /取消|关闭|结束/.test(m[0]) }, m); });
         if (/无敌/.test(intentText) && !result.actions.some(function (a) { return a.key === "setAllowBeHit"; })) {
             var invulnerable = text.match(/无敌/);
@@ -599,6 +648,11 @@
             result.values.push({ key: result.condition.key, params: result.condition.params }); result.condition = null;
         }
         if (result.condition && result.actions.some(function (a) { return a.position < result.condition.position; })) blocked("条件前还有独立操作，请把它们拆成两句配置");
+        result.actions.slice().sort(function (a,b) {return a.position-b.position;}).forEach(function (row,index,rows) {
+            if (!index) return;
+            var start=rows[index-1].position+rows[index-1].evidence.length, gap=text.slice(start,row.position);
+            if (/^[\s，,]*(?:和|与|以及|及)[\s，,]*$/.test(gap)) consume({index:start,0:gap});
+        });
         var remaining = text.split("");
         claimed.forEach(function (span) { for (var i = span[0]; i < span[1]; i++) remaining[i] = " "; });
         remaining = remaining.join("");
@@ -625,7 +679,7 @@
             residue = residue.replace(/FighterCtrler|FighterMcCtrler|FighterMC|从|出发|找到|大佬们?|请问|我想|想要|求个?|有没有|有吗|可不可以|能不能|怎么|如何|怎样|咋|写法|代码|接口|效果|人物|角色|我方|自身|自己|当前|攻击对象|辅助|当身|防反|反制|触发|成功|实现|谢谢|麻烦了|一次就行|一下|如果|的话|那么|那就|则|就|请|让|使|给|将|把|先|然后|接着|再|并|的|个|吗|时候|以后|之后|时|后|点|[\s，,。；;！？?、:：]/g, "");
             if (residue) blocked((/对方|对面|敌人|目标/.test(residue) ? "尚未识别对方相关条件或操作：" : "尚未识别：") + "“" + residue.slice(0, 40) + "”，请补充对应的状态、对象或操作");
         }
-        if (/特效/.test(intentText) && !result.actions.some(function (a) { return ["shine", "shake", "bisha", "endBisha"].includes(a.key); })) {
+        if (/特效/.test(intentText) && !result.actions.some(function (a) { return ["shine", "shake", "bisha", "endBisha", "effectJump", "effectJumpAir", "effectTouchFloor", "effectHitFloor", "effectClean", "effectDoEffectById"].includes(a.key); })) {
             suggest(["shine", "shake"]);
             result.notes.push("请说明特效类型，例如闪光、震屏；若是已有动作动画，请提供动作标签");
         }

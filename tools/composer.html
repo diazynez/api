@@ -6,20 +6,23 @@
     <title>接口拼装器 · BVN API</title>
     <link id="theme_css" rel="stylesheet" href="../css/theme-simple.css">
     <link rel="stylesheet" href="../css/tools.css">
-    <link rel="stylesheet" href="composer.css?v=0.14.23">
+    <link rel="stylesheet" href="../css/feedback.css?v=20261206.4">
+    <script src="../js/feedback.js?v=20261206.4" defer></script>
+    <link rel="stylesheet" href="composer.css?v=0.14.25&amp;build=20261206.4">
     <script src="../js/theme.js" data-theme-root=".."></script>
-    <script src="../js/search-aliases.js" defer></script>
-    <script src="composer-language.js?v=0.14.23" defer></script>
-    <script src="composer-core.js?v=0.14.23" defer></script>
-    <script src="composer-wires.js?v=0.14.23" defer></script>
-    <script src="composer-ai.js?v=0.14.23" defer></script>
-    <script src="composer-ai-ui.js?v=0.14.23" defer></script>
-    <script src="composer.js?v=0.14.23" defer></script>
+    <script src="../js/api-concepts.js?v=20261206.9" defer></script>
+    <script src="../js/search-aliases.js?v=20261206.4" defer></script>
+    <script src="composer-language.js?v=0.14.25&amp;build=20261206.4" defer></script>
+    <script src="composer-core.js?v=0.14.25&amp;build=20261206.4" defer></script>
+    <script src="composer-wires.js?v=0.14.25&amp;build=20261206.4" defer></script>
+    <script src="composer-ai.js?v=0.14.25&amp;build=20261206.4" defer></script>
+    <script src="composer-ai-ui.js?v=0.14.25&amp;build=20261206.4" defer></script>
+    <script src="composer.js?v=0.14.25&amp;build=20261206.4" defer></script>
 </head>
 <body class="tool-page composer-page intro-initializing">
 <main class="composer-shell">
     <header class="composer-header">
-        <div class="header-identity"><div class="title-row"><h1>接口拼装器</h1><span class="demo-tag">BETA v0.14.23</span></div><span id="save-state" role="status"></span></div>
+        <div class="header-identity"><div class="title-row"><h1>接口拼装器</h1><span class="demo-tag">BETA v0.14.25</span></div><span id="save-state" role="status"></span></div>
         <div class="header-actions">
             <div class="header-settings" role="group" aria-label="工具设置">
                 <label class="global-version">目标版本<select id="version" aria-label="目标版本"></select></label>
@@ -31,11 +34,13 @@
     <div class="prompt-stage">
     <section class="prompt-panel" aria-label="自然语言输入">
         <label for="prompt">想实现什么？</label>
-        <div class="prompt-row"><input id="prompt" type="text" maxlength="4000" autocomplete="off" placeholder="例如：耐力不少于20时，跳到“招2”并播放"><button id="extract" type="button" class="primary">生成卡片 <span aria-hidden="true">↗</span></button></div>
+        <div class="prompt-row"><input id="prompt" type="text" maxlength="4000" autocomplete="off" placeholder="例如：耐力不少于20时，跳到“招2”并播放"><button id="extract" type="button" class="primary">生成代码 <span aria-hidden="true">↗</span></button></div>
         <div class="example-row"><span>试一试</span></div>
         <div id="matches" class="match-list" aria-live="polite"></div>
     </section>
     </div>
+
+    <details id="blueprint" class="blueprint"><summary>工作台 · 查看与编辑接口卡片</summary>
     <div class="composer-layout">
         <aside id="library" class="library panel" aria-label="接口库">
             <div class="panel-heading"><h2>接口库</h2><span id="library-count"></span></div>
@@ -68,7 +73,29 @@
             <div class="basket-footer"><span><i class="legend object"></i>对象连接</span><span><i class="legend value"></i>返回值</span><span><i class="legend action"></i>执行操作</span><span>独立操作按卡片从上到下的顺序生成</span></div>
         </section>
     </div>
-    <section class="code-section panel"><div class="panel-heading"><h2>ActionScript</h2><button id="copy" disabled>复制代码</button></div><div id="errors" role="status"></div><pre id="code" tabindex="0"></pre></section>
+
+    </details>
+    <section class="code-section panel"><div class="panel-heading"><h2>ActionScript</h2><span id="code-state" role="status"></span><button id="copy" disabled>复制代码</button></div><div id="errors" role="status"></div><pre id="code" tabindex="0"></pre></section>
+    <details class="composer-help"><summary>表达示例与使用说明</summary>
+        <p>输入一句需求生成代码，也可以展开工作台编辑卡片。本地规则识别完整时直接生成；需要 AI 补全时，在「AI 设置」中配置服务。</p>
+        <table class="composer-examples"><thead><tr><th>表达</th><th>结果</th></tr></thead><tbody>
+            <tr><td>当耐力小于10时，增加10气</td><td>比较耐力，成立时增加气量</td></tr>
+            <tr><td>若hp小于100，则跳转“必杀”</td><td>比较血量，成立时播放指定标签</td></tr>
+            <tr><td>设置无敌和穿越</td><td>不允许受击，并允许穿过人物身体</td></tr>
+            <tr><td>吸附对方到元件“move_mc”，速度3</td><td>以自身已有元件为吸附中心</td></tr>
+            <tr><td>停止吸附</td><td>清除吸附配置</td></tr>
+            <tr><td>加速0.3，持续15秒</td><td>限时增加0.3移动速度</td></tr>
+            <tr><td>播放语音2</td><td>播放角色已设置的2号声音</td></tr>
+            <tr><td>通过u按键纽招13</td><td>把已有的“招13”标签绑定到 U</td></tr>
+            <tr><td>纽3j / 纽sj2</td><td>按约定使用“砍3” / “砍技12”标签</td></tr>
+        </tbody></table>
+        <p>“且”和“或”不同；“否则如果”只在之前条件均不成立时判断，“此外如果”会另起一个独立判断。“不大于”和“不小于”都包含等于。</p>
+        <p>吸附需要目标坐标或元件名；速度为0或省略时直接定位，结束时用 moveTarget(null)。含义不明确或缺少参数时，结果会提示补充。</p>
+        <p>动作标签、元件名须与角色一致。将代码放到需要生效的帧；涉及“只在某招期间生效”时，还需安排结束帧与恢复操作。生成后请在游戏中验证。</p>
+        <p><button id="export-ai" type="button">导出需求和接口说明给自己的 AI</button></p>
+        <p>导出文件包含当前输入、目标版本和接口约束，可检查后交给自己的 AI 使用。文件在本机生成，不含 API Key 或连接配置。</p>
+        <p>想找的接口、没识别的说法、说明错误或已验证的示例，都可以反馈。</p><button type="button" data-feedback>反馈问题或补充叫法</button>
+    </details>
     <div id="notice" class="notice" role="status" aria-live="polite"></div>
 </main>
 <dialog id="ai-dialog" class="ai-dialog" aria-labelledby="ai-title">

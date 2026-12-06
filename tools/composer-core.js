@@ -1,13 +1,14 @@
 (function (root, factory) {
     var language = typeof module === "object" && module.exports ? require("./composer-language.js") : root.BvnComposerLanguage;
-    var api = factory(language);
+    var concepts = typeof module === "object" && module.exports ? require("../js/api-concepts.js") : root.BvnApiConcepts;
+    var api = factory(language, concepts);
     if (typeof module === "object" && module.exports) module.exports = api;
     else root.BvnComposer = api;
-}(typeof globalThis !== "undefined" ? globalThis : this, function (language) {
+}(typeof globalThis !== "undefined" ? globalThis : this, function (language, concepts) {
     "use strict";
 
     // Update the composer.html asset versions with each demo release
-    var demoVersion = "0.14.23";
+    var demoVersion = "0.14.25";
     var versions = ["3.0", "3.3", "3.5", "3.6", "3.8开发"];
     var fighterDoc = "zh-cn/main-fighter-ctrlers/FighterCtrler";
     var mcDoc = "zh-cn/main-fighter-ctrlers/FighterMcCtrler";
@@ -210,11 +211,49 @@
     method("assisterFinish", "结束辅助并退场", "AssisiterCtrler", assisterDoc, [field("showEffect", "播放退场特效", "Boolean", true)], null, null, { member: "finish", anchor: "finish" });
     method("removeRenderFunc", "移除逐帧回调", "FighterCtrler", fighterDoc, [field("func", "回调函数名称", "Function", "", true)], "3.8开发");
     ["delayCall", "setAnimateFrameOut"].forEach(function (member) { method(member, member === "delayCall" ? "延迟逻辑帧调用" : "延迟动画帧调用", "FighterMain", baseDoc, [field("func", "回调函数名称", "Function", "", true), field("frame", "延迟帧数", "int", 1, true)]); });
+    method("setCross", "设置穿过人物身体", "FighterCtrler", fighterDoc, [field("v","允许穿过身体","Boolean",true,true)], null, null, {hint:"只控制人物身体之间的阻挡，不改变受击判定，也不是穿过地图地形"});
+    method("moveTarget", "吸附对方", "FighterMcCtrler", mcDoc, [Object.assign(field("params","吸附配置（JSON；null 为停止）","ObjectConfig","",true), {properties:{x:"number",y:"number",followmc:"string",speed:"number"},atLeastOne:["x","y","followmc"]})], null, null, {hint:"x/y 是场景坐标，followmc 是人物内的元件实例名；speed 为非负数，0 或省略表示直接定位；不要不加区分地逐帧重复设置；结束时传 null。分轴速度请对照原接口手工配置"});
+    var voiceDoc = "zh-cn/main-fighter-ctrlers/FighterVoiceCtrler", buffDoc = "zh-cn/main-fighter-ctrlers/FighterBuffCtrler";
+    method("getVoiceCtrl", "取得声音控制器", "FighterCtrler", fighterDoc, [], null, "FighterVoiceCtrler", {kind:"object"});
+    method("playVoice", "播放已设置的声音", "FighterVoiceCtrler", voiceDoc, [field("id","声音 ID","int","",true), Object.assign(field("rate","播放概率（0～1）","Number",1),{min:0,max:1})], null, null, {hint:"声音 ID 需先在角色中设置；0 受击、1 击飞、2 死亡，不会自动创建声音资源"});
+    method("getBuffCtrl", "取得增减益控制器", "FighterMain", mainDoc, [], "3.3", "FighterBuffCtrler", {kind:"object"});
+    [
+        ["speedUp","限时增加移动速度","upVal","速度增加量"],
+        ["attackUp","限时增加攻击倍率","rateVal","倍率增加量"],
+        ["defenseUp","限时增加防御倍率","upVal","倍率增加量"],
+        ["speedDown","限时减少移动速度","downVal","速度减少量"],
+        ["attackDown","限时减少攻击倍率","rateVal","倍率减少量"],
+        ["defenseDown","限时减少防御值","downVal","防御减少量"]
+    ].forEach(function (row) {
+        method(row[0],row[1],"FighterBuffCtrler",buffDoc,[Object.assign(field(row[2],row[3],"Number","",true),{min:0}),Object.assign(field("hold","持续时间（秒）","Number",5,true),{min:0})],"3.3",null,{hint:"数值是增减量，不是最终值；持续时间单位为秒。此卡片使用各版本共有的两个参数"});
+    });
+    ["setTargetVelocity","setTargetDamping"].forEach(function (key) {
+        method(key,key === "setTargetVelocity" ? "设置对方速度" : "设置对方阻力","FighterCtrler",fighterDoc,[field("x","水平方向","Number",0,true),field("y","竖直方向","Number",0,true)],null,null,{hint:"作用于当前对方游戏对象，找不到对象时不处理"});
+    });
+    method("hurtFly","使自身击飞","FighterMcCtrler",mcDoc,[field("x","横向受力","Number",0,true),field("y","竖直受力","Number",-10,true)]);
+    method("touchFloor","播放自身落地动作","FighterMcCtrler",mcDoc,[],"3.3",null,{hint:"只有自身在空中时才执行落地动作，不是单纯播放落地特效"});
+    method("isAllowCrossFloor","设置穿过地图平台","FighterMcCtrler",mcDoc,[field("b","允许穿过平台","Boolean",true,true)],"3.8开发");
+    [["isGhostSteping","是否正在幽步","Boolean"],["getHurtHoldFrame","读取受击剩余动画帧","int"],["getHurtHoldFrameMax","读取本次受击最大动画帧","int"],["getDefenseHoldFrame","读取防御受击剩余动画帧","int"],["getIsDefense","读取控制器防御判定","Boolean"]].forEach(function (row) {
+        method(row[0],row[1],"FighterMcCtrler",mcDoc,[],"3.8开发",row[2]);
+    });
+    [["effectJump","jump","播放起跳特效"],["effectJumpAir","jumpAir","播放空中跳特效"],["effectTouchFloor","touchFloor","播放落地特效"]].forEach(function (row) {
+        method(row[0],row[2],"FighterEffectCtrl",effectDoc,[],null,null,{member:row[1],anchor:row[1].toLowerCase()});
+    });
+    method("effectHitFloor","播放击地特效","FighterEffectCtrl",effectDoc,[Object.assign(field("type","效果类型：0 普通、1 轻、2 重","int",0,true),{min:0,max:2})],null,null,{member:"hitFloor",anchor:"hitfloor",hint:"使用各版本共有的效果类型参数"});
+    method("effectClean","结束幽步、发光与残影特效","FighterEffectCtrl",effectDoc,[],"3.5",null,{member:"clean",anchor:"clean"});
+    method("effectDoEffectById","按 ID 播放效果","FighterEffectCtrl",effectDoc,[field("id","已有特效 ID","String","",true),field("playSnd","播放声音","Boolean",true)],"3.8开发",null,{member:"doEffectById",anchor:"doeffectbyid",hint:"在自身坐标及朝向播放已存在的效果，不会导入新的特效资源"});
+    method("isAlive","自身是否存活","FighterMain",baseDoc,[],null,"Boolean",{property:true});
+    method("isCross","是否允许穿过人物身体","FighterMain",baseDoc,[],null,"Boolean",{property:true});
+    property("isAllowLoseHP","isAllowLoseHP","允许掉血","FighterMain",baseDoc,"Boolean",true);
+    method("isAICtrl","是否由 AI 控制","FighterMain",mainDoc,[],"3.8开发","Boolean",{property:true});
+    method("hasEnergy","是否能够支付耐力","FighterMain",mainDoc,[field("v","需要的耐力","Number",20,true),field("allowOverflow","允许耐力透支","Boolean",false)],null,"Boolean");
+    [["getVecX","读取自身横向速度"],["getVecY","读取自身竖直速度"],["getDampingX","读取自身水平阻力"],["getDampingY","读取自身竖直阻力"]].forEach(function (row) {method(row[0],row[1],"FighterMain",baseDoc,[],null,"Number");});
     var catalog = Object.create(null);
     specs.forEach(function (spec) { catalog[spec.key] = spec; spec.fields = spec.fields || []; });
     specs.forEach(function (spec) {
         if (/^登记/.test(spec.label)) {spec.label=spec.label.replace(/^登记/,"设置");if (/^set(?:Skill|Zhao|Catch|Attack|Jump|Dash|Bisha|Move|Defense|AllAct|AirAllAct)/.test(spec.key)) spec.label+="纽带";}
         if ((spec.member || spec.key) === "addAttacker") {spec.searchWords="锁定 独立道具 生成";spec.hint='生成独立道具；初始化锁定位置用 params 的 x:{moveToTarget:true}, y:{moveToTarget:true}。followTarget 表示持续跟随，不能与创建时定位混淆；applyG 默认 true，明确不受重力时填 false。元件名称必须填写实际名称';}
+        if (concepts) spec.searchWords=(spec.searchWords || "")+" "+concepts.words(spec.member || spec.key).join(" ");
         spec.fields.forEach(function (f) {if (/^(?:NullableActionName|ActionName|BindingName)$/.test(f.type)) f.choices = (f.type === "NullableActionName" ? ["null"] : []).concat(bindingNames);});
         var key = spec.semantic || spec.key;
         var quantity = {hp:["hp","current"], hpRate:["hp","ratio"], energy:["energy","current"], getEnergy:["energy","current"], mainenergyMax:["energy","maximum"], maincustomHpMax:["hp","maximum"], qi:["qi","current"]}[key];
@@ -223,12 +262,6 @@
         if (key === "moveToTarget" && spec.fields.some(function (f) {return f.key === "setDirect";})) spec.hint = "移动到对方位置的相对偏移；x 按自身朝向取向，常规面对对方时正数对应身后、负数对应身前；y=0 与对方同高；setDirect 控制移动后面向对方";
         if (key === "moveToTarget") spec.hint = (spec.hint || "移动到对方位置的相对偏移") + "；每次调用只移动一次，持续追踪需逐帧执行，不会自动创建投技捕捉判定";
     });
-    var searchConcepts = [
-        {members:["goFrame","gotoAndPlay","gotoAndStop","loop","justHitToPlay"], words:"跳帧 跳转 切换动作 帧标签 goFrame"},
-        {members:["moveToTarget"], words:"追踪 跟踪 捕捉 捕获 瞬移 瞬身"},
-        {members:["isApplyG","setApplyG"], words:"重力 下落"},
-        {members:["addRenderFunc","removeRenderFunc","delayCall","setAnimateFrameOut"], words:"逐帧 回调 定时 延迟"}
-    ];
     function demoExamples(actor, version) {
         version=version || "3.8开发";
         if (actor === "attacker" && version !== "3.8开发") return [["跳转并播放", "跳到“招2”并播放"],["跳转并停止", "跳到“招3”并停止"],["组合特效", "闪白光并震屏"]];
@@ -257,7 +290,6 @@
             var peers=specs.filter(function (other) {return (other.semantic || other.member || other.key) === semantic;});
             var words=[spec.key,member,spec.owner,spec.output,spec.label,spec.words || "",spec.searchWords || "",spec.owner+"."+member,semantic];
             peers.forEach(function (other) {words.push(other.label,other.words || "");});
-            searchConcepts.forEach(function (concept) {if (concept.members.includes(member) || concept.members.includes(semantic)) words.push(concept.words);});
             spec.fields.forEach(function (f) {words.push(f.label,f.key);});
             var text=words.join(" ").toLowerCase();
             return terms.some(function (term) {return text.includes(term.toLowerCase());});
@@ -550,9 +582,16 @@
     }
     function literal(value, field) {
         if (field.type === "ObjectConfig") {
+            if (value === "" && field.required) throw new Error("请填写"+field.label);
             if (value === "" || value === "null") return "null";
             var obj; try { obj = JSON.parse(String(value)); } catch (error) { throw new Error(field.label + "需要合法 JSON"); }
             if (!obj || Array.isArray(obj) || typeof obj !== "object") throw new Error(field.label + "需要对象");
+            if (field.properties) {
+                Object.keys(obj).forEach(function (key) {
+                    if (!Object.hasOwn(field.properties,key) || typeof obj[key] !== field.properties[key] || typeof obj[key] === "number" && !Number.isFinite(obj[key]) || key === "speed" && obj[key] < 0 || typeof obj[key] === "string" && !obj[key].trim()) throw new Error(field.label+"包含无效字段："+key);
+                });
+                if (field.atLeastOne && !field.atLeastOne.some(function (key) {return Object.hasOwn(obj,key);})) throw new Error(field.label+"需要坐标或元件名称");
+            }
             return JSON.stringify(obj).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
         }
         if (/^(?:NullableActionName|ActionName|BindingName)$/.test(field.type)) {

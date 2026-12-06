@@ -474,7 +474,7 @@ test("asset versions match the visible beta badge and output uses a full-width p
     for (const file of ["composer.css", "composer-language.js", "composer-core.js", "composer-wires.js", "composer.js"]) assert.ok(html.includes(file + "?v=" + c.demoVersion));
     assert.ok(html.includes("BETA v" + c.demoVersion));
     assert.doesNotMatch(html, /id="(?:export|import|import-file)"|demo-note|篮筐/);
-    assert.match(html, /<\/section>\s*<\/div>\s*<section class="code-section panel">/);
+    assert.match(html, /<\/section>\s*<\/div>\s*<\/details>\s*<section class="code-section panel">/);
 });
 
 test("community counter names configure a later hurt action, not an immediate frame jump", () => {

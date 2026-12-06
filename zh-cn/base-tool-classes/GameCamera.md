@@ -1,5 +1,6 @@
 # 游戏摄像机
 
+
 通过 `GameCtrl.I.gameState.camera` 访问摄像机。镜头跟随的是显示对象数组。自定义镜头演出结束后，可调用场景的 `cameraResume()` 恢复通常跟随。
 
 源码类：`net.play5d.game.bvn.state.GameCamera`
@@ -7,7 +8,9 @@
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 // 聚焦自身；演出结束时调用 GameCtrl.I.gameState.cameraResume()
 GameCtrl.I.gameState.cameraFocusOne(parent.$fighter_ctrler.self);
@@ -24,7 +27,9 @@ GameCtrl.I.gameState.cameraFocusOne(parent.$fighter_ctrler.self);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.tweenSpd = 5;
 ```
@@ -38,7 +43,9 @@ GameCtrl.I.gameState.camera.tweenSpd = 5;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var stageSize1 = GameCtrl.I.gameState.camera.stageSize;
 ```
@@ -52,7 +59,9 @@ var stageSize1 = GameCtrl.I.gameState.camera.stageSize;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.focusX = false;
 ```
@@ -66,7 +75,9 @@ GameCtrl.I.gameState.camera.focusX = false;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.focusY = true;
 ```
@@ -80,7 +91,9 @@ GameCtrl.I.gameState.camera.focusY = true;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.offsetX = 20;
 ```
@@ -94,7 +107,9 @@ GameCtrl.I.gameState.camera.offsetX = 20;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.offsetY = -30;
 ```
@@ -108,7 +123,9 @@ GameCtrl.I.gameState.camera.offsetY = -30;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.autoZoom = true;
 ```
@@ -122,7 +139,9 @@ GameCtrl.I.gameState.camera.autoZoom = true;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.autoZoomMin = 1;
 ```
@@ -136,7 +155,9 @@ GameCtrl.I.gameState.camera.autoZoomMin = 1;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.autoZoomMax = 3;
 ```
@@ -161,7 +182,9 @@ GameCtrl.I.gameState.camera.autoZoomMax = 3;
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var screenRect1 = GameCtrl.I.gameState.camera.getScreenRect();
 ```
@@ -177,7 +200,9 @@ var screenRect1 = GameCtrl.I.gameState.camera.getScreenRect();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 GameCtrl.I.gameState.camera.updateNow();
 ```
@@ -195,7 +220,9 @@ GameCtrl.I.gameState.camera.updateNow();
 ```actionscript
 // 自定义场景边界，示例中的范围按实际地图尺寸调整
 import flash.geom.Rectangle;
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var camera1 = GameCtrl.I.gameState.camera;
 camera1.setStageBounds(new Rectangle(0, 0, 1200, 600));
@@ -216,7 +243,9 @@ camera1.setStageBounds();
 
 ```actionscript
 // 使用当前地图显示对象的尺寸设置场景大小
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var scene1 = GameCtrl.I.gameState;
 scene1.camera.setStageSizeFromDisplay(scene1.getMap().mapMc);
@@ -233,7 +262,9 @@ scene1.camera.setStageSizeFromDisplay(scene1.getMap().mapMc);
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var zoom1:Number = GameCtrl.I.gameState.camera.getZoom();
 ```
@@ -259,7 +290,9 @@ var zoom1:Number = GameCtrl.I.gameState.camera.getZoom();
 
 ```actionscript
 // 临时固定镜头缩放，结束时恢复倍率和自动缩放开关
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var camera1 = GameCtrl.I.gameState.camera;
 var zoom1:Number = camera1.getZoom();
@@ -286,7 +319,9 @@ camera1.autoZoom = autoZoom1;
 
 ```actionscript
 // 同时跟随双方显示对象，并立即定位
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var camera1 = GameCtrl.I.gameState.camera;
 var selfDisplay1 = parent.$fighter_ctrler.self;
@@ -338,7 +373,9 @@ GameCtrl.I.gameState.cameraResume();
 
 ```actionscript
 // 固定两轴位置时同时暂停坐标跟随，避免下一次更新覆盖设置
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var camera1 = GameCtrl.I.gameState.camera;
 // 固定当前镜头位置，暂停两轴跟随
@@ -375,7 +412,9 @@ GameCtrl.I.gameState.cameraResume();
 使用示例：
 
 ```actionscript
-import net.play5d.game.bvn.ctrl.game_ctrls.GameCtrl;
+import flash.utils.getDefinitionByName;
+
+var GameCtrl:* = getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl");
 
 var camera1 = GameCtrl.I.gameState.camera;
 var focusY1:Boolean = camera1.focusY;

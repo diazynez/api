@@ -1,0 +1,12 @@
+.markdown-section .api-heading { width: fit-content; max-width: 100%; padding-block: 16px; }
+.markdown-section [id] { scroll-margin-top: 16px; }
+.page-outline { --outline-top: 90px; position: fixed; z-index: 25; right: 18px; top: var(--outline-top); width: 220px; max-width: calc(100vw - 36px); max-height: calc(100dvh - var(--outline-top) - var(--feedback-space, 88px)); overflow: hidden; border: 1px solid var(--mono-tint2, #ddd); border-radius: 12px; padding: 12px 14px; background: var(--base-background-color, #fff); color: var(--base-color, #333); box-shadow: 0 4px 18px #0000000a; }
+.page-outline summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.page-outline nav { display: flex; flex-direction: column; gap: 7px; max-height: max(0px, calc(100dvh - var(--outline-top) - var(--feedback-space, 88px) - 60px)); overflow: auto; margin-top: 12px; overscroll-behavior: contain; }
+.page-outline a { display: block; padding-left: 9px; border-left: 2px solid transparent; color: var(--base-color, #333); font-size: 12px; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.page-outline a[data-level="3"] { font-weight: 600; margin-top: 7px; }
+.page-outline a:hover, .page-outline a[aria-current] { color: var(--theme-color, #008bd2); }
+.page-outline a[aria-current] { border-color: currentColor; }
+.search .empty button { display: block; margin: 12px auto 0; padding: 6px; background: transparent; color: var(--theme-color, #008bd2); border: 1px solid currentColor; cursor: pointer; }
+@media (min-width: 1200px) { .content.has-page-outline { padding-right: 255px; } }
+@media (max-width: 1199px) { .page-outline { --outline-top: 68px; right: 12px; width: 220px; } .page-outline:not([open]) { width: auto; } }

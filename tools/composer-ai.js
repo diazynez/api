@@ -280,11 +280,11 @@
             else {
                 var found=remaining.splice(index,1)[0], spec=core.catalog[wanted.key];
                 if (!/^timeline/.test(family(wanted))) spec.fields.forEach(function (f) {
-                    if (f.type === "ObjectConfig" && (spec.member || spec.key) === "addAttacker" && wanted.params[f.key]) {
+                    if (f.type === "ObjectConfig" && ["addAttacker","moveTarget"].includes(spec.member || spec.key) && wanted.params[f.key]) {
                         function includes(a,b) {return a && typeof a === "object" ? b && typeof b === "object" && Object.keys(a).every(function (key) {return Object.hasOwn(b,key) && includes(a[key],b[key]);}) : a === b;}
                         var valid=false;
                         try {valid=includes(JSON.parse(wanted.params[f.key]),JSON.parse(found.params[f.key]));} catch (error) {}
-                        if (!valid) issues.push("独立道具初始化配置与原文不一致："+spec.label);
+                        if (!valid) issues.push((spec.key === "addAttacker" ? "独立道具初始化配置" : "吸附配置")+"与原文不一致："+spec.label);
                         return;
                     }
                     if (!["String","Boolean","Number","int","uint","ActionName","BindingName"].includes(f.type) || !Object.hasOwn(found.params,f.key)) return;
@@ -342,7 +342,7 @@
             var data={api:s.key,meaning:s.label,use:s.kind === "action" ? "execute" : s.kind === "value" ? "read" : "receiver"};
             if (s.kind === "value") data.returns=s.output;
             data.arguments={};
-            s.fields.forEach(function (f) {data.arguments[f.key]={type:f.type,default:f.value};if (f.required) data.arguments[f.key].required=true;if (f.choices) data.arguments[f.key].choices=f.choices;});
+            s.fields.forEach(function (f) {data.arguments[f.key]={type:f.type,default:f.value};if (f.required) data.arguments[f.key].required=true;if (f.min !== undefined) data.arguments[f.key].min=f.min;if (f.max !== undefined) data.arguments[f.key].max=f.max;if (f.choices) data.arguments[f.key].choices=f.choices;if (f.properties) data.arguments[f.key].properties=f.properties;if (f.atLeastOne) data.arguments[f.key].atLeastOne=f.atLeastOne;});
             if (s.quantity) data.quantity=s.quantity;
             if (s.assignment) data.effect=s.operator || "=";
             if (s.owner === "HitVO") data.receiver="getHitVO";

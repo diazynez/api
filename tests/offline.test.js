@@ -15,7 +15,7 @@ function worker() {
     const pending = [];
     function response(url) {
         if (url.startsWith(scope)) {
-            const file = path.resolve(__dirname, "..", url.slice(scope.length) || "index.html");
+            const file = path.resolve(__dirname, "..", new URL(url).pathname.slice(new URL(scope).pathname.length) || "index.html");
             if (!fs.existsSync(file)) return new Response("missing", { status: 404 });
             if (url.endsWith("_sidebar.md")) return new Response(fs.readFileSync(file, "utf8"));
         }
@@ -63,7 +63,7 @@ function worker() {
 test("install includes boot resources and existing pages in each language under a subpath", async () => {
     const w = worker(); await w.run("install"); await w.run("activate");
     assert.equal(w.claimed(), true);
-    for (const path of ["index.html", "README.md", "assets/bvn-icon-base.png", "js/search-aliases.js", "tools/app.js", "tools/fire.html", "css/theme-simple-dark.css", "zh-cn/main-fighter-ctrlers/FighterMcCtrler.md"]) {
+    for (const path of ["index.html", "README.md", "assets/bvn-icon-base.png", "js/search-aliases.js?v=20261206.4", "js/api-concepts.js?v=20261206.9", "js/search-engine.js?v=20261206.4", "js/search.min.js?v=20261206.4", "js/docs-ui.js?v=20261206.4", "js/feedback.js?v=20261206.4", "css/feedback.css?v=20261206.4", "tools/app.js", "tools/fire.html", "css/theme-simple-dark.css", "zh-cn/main-fighter-ctrlers/FighterMcCtrler.md"]) {
         assert.ok(w.stored.has(scope + path), path);
     }
     assert.ok(w.stored.has("https://cdnjs.cloudflare.com/ajax/libs/docsify/4.13.1/docsify.min.js"));
@@ -74,7 +74,7 @@ test("install includes boot resources and existing pages in each language under 
         assert.equal(w.stored.has(scope + locale + "/main-fighter-ctrlers/FighterCtrler.md"), false);
     }
     for (const url of w.stored.keys()) {
-        if (url.startsWith(scope) && url !== scope) assert.ok(fs.existsSync(path.resolve(__dirname, "..", url.slice(scope.length))), url);
+        if (url.startsWith(scope) && url !== scope) assert.ok(fs.existsSync(path.resolve(__dirname, "..", new URL(url).pathname.slice(new URL(scope).pathname.length))), url);
     }
 });
 

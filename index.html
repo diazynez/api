@@ -27,6 +27,9 @@
   </style>
   <link rel="stylesheet" href="css/theme-simple.css" id="theme_css" />
   <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/docs-ui.css?v=20261206.5" />
+  <link rel="stylesheet" href="css/feedback.css?v=20261206.4" />
+  <script src="js/feedback.js?v=20261206.4" defer></script>
   <style>
     .markdown-section blockquote h5,
     .markdown-section blockquote h6 {
@@ -171,6 +174,7 @@
 		  mergeNavbar: true,
 		  formatUpdated: '{MM}/{DD} {HH}:{mm}',
 		  search: {
+        namespace: "sidebar-20261206",
 				maxAge: 86400000, // 过期时间，单位毫秒，默认一天
 				paths: 'auto',
 				placeholder: {
@@ -199,10 +203,13 @@
 	    navigator.serviceWorker.register('sw.js')
 	  }
 	</script>
+  <script src="js/docs-ui.js?v=20261206.4"></script>
   <!-- Docsify框架导入 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/docsify/4.13.1/docsify.min.js"></script>
-  <script src="js/search-aliases.js"></script>
-  <script src="js/search.min.js"></script>
+  <script src="js/api-concepts.js?v=20261206.9"></script>
+  <script src="js/search-aliases.js?v=20261206.4"></script>
+  <script src="js/search-engine.js?v=20261206.4"></script>
+  <script src="js/search.min.js?v=20261206.4"></script>
   <script src="js/docsify-copy-code.min.js"></script>
   <script src="js/docsify-pagination.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/9000.0.1/components/prism-actionscript.min.js"></script>

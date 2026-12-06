@@ -299,6 +299,7 @@
         $("library-count").textContent=items.length+" 项";
     }
     function addInterface(key, drop) {
+        $("blueprint").open=true;
         update(function () {
             var spec=api.catalog[key], index=graph.nodes.filter(function (n) {return !n.container && !["object","root"].includes(api.catalog[n.key].kind);}).length;
             var node=api.addNode(graph,key,{x:drop ? drop.point.x : 35+index%3*230,y:drop ? drop.point.y : 300+Math.floor(index/3)*140});
@@ -330,6 +331,7 @@
         });
     });
     function preview() {
+        $("code-state").textContent="当前工作台代码";
         var result = api.generate(graph);
         $("code").textContent = result.code || (result.errors.length ? "补齐参数和连接后显示代码" : "从卡片中生成的代码会显示在这里");
         $("copy").disabled = !result.code; $("errors").replaceChildren();
@@ -473,12 +475,21 @@
         graph.nodes.filter(function (n) { return !n.container && ["value", "action"].includes(api.catalog[n.key].kind); }).forEach(function (n, i) { n.x = 35; n.y = bottom + 50 + i * 140; });
     }
     function fit() {
+        if (!board.clientWidth || !board.clientHeight) return;
         var right = 400, bottom = 400;
         graph.nodes.filter(function (n) { return !n.container; }).forEach(function (n) { right = Math.max(right, n.x + 230); bottom = Math.max(bottom, n.y + 150); });
         graph.bubbles.filter(function (b) {return !b.container;}).forEach(function (b) { var element = world.querySelector('.bubble[data-bubble="' + b.id + '"]'); right = Math.max(right, b.x + 400); bottom = Math.max(bottom, b.y + (element ? element.offsetHeight : 420) + 30); });
         zoom = Math.max(.45, Math.min(1, (board.clientWidth - 15) / right, (board.clientHeight - 15) / bottom));
         board.scrollLeft = 0; board.scrollTop = 0; resizeWorld(); requestAnimationFrame(drawWires);
     }
+    $("blueprint").addEventListener("toggle",function () {if (this.open) requestAnimationFrame(fit);});
+    $("export-ai").addEventListener("click",function () {
+        var text=$("prompt").value, result=api.fromText(text,graph.version,graph.actor);
+        var pack=window.BvnComposerAI.prompt(api,text,graph.version,graph.actor,result);
+        var output={toolVersion:api.demoVersion,notice:"精选接口约束，并非完整游戏源码。生成后需核对版本和放置帧，并在游戏中验证",system:pack.system,user:JSON.parse(pack.user)};
+        var url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:"application/json;charset=utf-8"}));
+        var link=el("a");link.href=url;link.download="bvn-composer-request.json";link.click();setTimeout(function () {URL.revokeObjectURL(url);},1000);
+    });
     var extractionId=0;
     function appendUsage(host,usage,request) {
         if (request) {
@@ -543,29 +554,40 @@
         showMatches(result);
         if (!ai.needsAI(api,text,result)) {
             update(function () {graph=result.graph;arrange();selected=null;});
+            $("code-state").textContent="本地识别完成，未调用 AI";
             setIntroMode(true);moveToWorkspace();return;
         }
+        $("code-state").textContent="新需求待补充，下方保留上一次结果";
         appendDraft($("matches"),result.graph);
-        if (!settings.enabled()) return;
+        if (!settings.enabled()) {
+            var help=el("div","ai-progress","本地识别未完成，AI 补全未启用。可补充条件或参数，也可配置 AI。");
+            help.appendChild(button("配置 AI",settings.open));var feedback=button("反馈这句表述",function () {});feedback.dataset.feedback="";help.appendChild(feedback);$("matches").appendChild(help);return;
+        }
         var state=el("div","ai-progress");$("matches").appendChild(state);
         if (!settings.ready()) {state.appendChild(el("span","","静态解析未完成；填充 Key 后可使用 AI 补全"));state.appendChild(button("配置 AI",settings.open));return;}
         var progress=el("span","","AI 补全中…");state.appendChild(progress);
         state.appendChild(button("取消",function () {settings.cancel();}));
+        $("code-state").textContent="正在补全新需求，下方保留上一次结果";
         var snapshot=JSON.stringify(graph);
         try {
             var supplemented=await settings.run(text,version,actor,result,function (info) {if (requestId === extractionId && info.result === "pending") progress.textContent=info.stage === "headers" ? "等待 API 响应头…" : "已收到响应头，正在读取正文…";});
             if (requestId !== extractionId) return;
             if (JSON.stringify(graph) !== snapshot || $("prompt").value !== text) {state.replaceChildren(el("span","","需求或工作台已修改，本次 AI 结果未应用"));return;}
             if (!supplemented.graph) {
+                $("code-state").textContent="新需求待补充，下方保留上一次结果";
                 state.replaceChildren(el("strong","","待配置"));
                 var list=el("ul","match-notes");supplemented.notes.forEach(function (note) {list.appendChild(el("li","",note));});state.appendChild(list);appendWarnings(state,supplemented.warnings);appendDraft(state,supplemented.draftGraph);appendUsage(state,supplemented.usage,supplemented.request);return;
             }
             update(function () {graph=supplemented.graph;arrange();selected=null;});
+            $("code-state").textContent="AI 补全完成，请核对代码";
             showMatches(supplemented);appendUsage($("matches"),supplemented.usage,supplemented.request);
             setIntroMode(true);moveToWorkspace();
         } catch (error) {
             if (requestId !== extractionId) return;
             state.replaceChildren(el("span","",error.name === "AbortError" ? "已取消 AI 补全" : "AI 补全未完成："+error.message));
+            $("code-state").textContent="新需求未完成，下方保留上一次结果";
+            state.appendChild(el("p","muted","可检查连接与模型设置后手动重试；不会自动重试。若表述未识别，可反馈输入原话。"));
+            var feedback=button("反馈问题",function () {});feedback.dataset.feedback="";state.appendChild(feedback);
             appendUsage(state,error.usage,error.request);
             if (error.modelPlan) {
                 var debug=el("details","ai-debug");debug.appendChild(el("summary","","查看模型返回的卡片方案"));
@@ -713,7 +735,7 @@
     });
     window.addEventListener("pointercancel", function () { if (drag && drag.ghost) drag.ghost.remove(); drag = null; world.style.cursor = ""; renderCanvas(); });
     window.addEventListener("keydown", function (event) {
-        if ($("ai-dialog").open) return;
+        if ($("ai-dialog").open || document.querySelector("dialog[open]")) return;
         if (event.key === "Escape") clearSelection();
         if (event.key === "Delete" && !event.repeat && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])") && selected) {event.preventDefault();deleteItem(selected);}
         if ((event.ctrlKey || event.metaKey) && event.key === "z" && !event.target.closest("input, textarea, select")) { event.preventDefault(); undo(); }
@@ -815,7 +837,7 @@
         // Measure the compact layout without finishing or restarting the visible transitions
         var finalHeight=measure.getBoundingClientRect().height;
         measure.remove();
-        return Math.max(1,document.querySelector(".basket").getBoundingClientRect().top+window.scrollY-stage.getBoundingClientRect().height+finalHeight-12);
+        return Math.max(1,document.querySelector(".code-section").getBoundingClientRect().top+window.scrollY-stage.getBoundingClientRect().height+finalHeight-12);
     }
     function moveToWorkspace() {
         introTopCollapsed=false;
@@ -857,7 +879,7 @@
     var introGestureUntil=0, introTopCollapsed=false;
     function scrollIntent(event,delta) {
         if (!delta) return;
-        if ($("ai-dialog").open) return;
+        if ($("ai-dialog").open || document.querySelector("dialog[open]")) return;
         // Collapsing the intro alone does not count as leaving the page top
         if (delta < 0 && introTopCollapsed && window.scrollY <= 0 && !introScrollActive) {
             event.preventDefault();introTopCollapsed=false;introGestureUntil=0;setIntroMode(false);return;
