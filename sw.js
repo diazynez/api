@@ -13,6 +13,7 @@ const ASSETS = [
   'js/docsify-copy-code.min.js', 'js/docsify-pagination.min.js',
   'tools/defineAction.html', 'tools/fire.html', 'tools/addAttacker.html',
   'tools/generators.js', 'tools/app.js',
+  'tools/composer-docs.js?v=0.14.26&build=20261209.4',
   'https://cdnjs.cloudflare.com/ajax/libs/docsify/4.13.1/docsify.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/prism/9000.0.1/components/prism-actionscript.min.js'
 ].concat(LOCALES.flatMap(locale => ['README.md', '_coverpage.md', '_sidebar.md', '_404.md'].map(file => locale + '/' + file)));

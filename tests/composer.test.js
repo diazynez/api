@@ -403,7 +403,7 @@ test("every catalog item links to an existing document and interface heading", (
         const text = fs.readFileSync(path.resolve(__dirname, "..", spec.doc + ".md"), "utf8");
         if (spec.kind === "root") continue;
         const key = spec.anchor || spec.key;
-        assert.match(text, new RegExp("> #{5,6} (?:3\\.[0-9]+(?:开发)?增加 )?" + key + "(?:\\s|$)", "i"), spec.key);
+        assert.match(text, new RegExp("> #{5,6} (?:(?:3\\.[0-9]+(?:开发)?增加|正常模式专用|FVO专用) )?" + key + "(?:\\s|$)", "i"), spec.key);
     }
 });
 
@@ -588,7 +588,8 @@ test("diagnostic and blackout questions offer relevant APIs without executing a 
     }
     const blackout = c.fromText("黑幕继续播放动画");
     assert.ok(blackout.suggestions.includes("addRenderFunc"));
-    assert.ok(blackout.suggestions.includes("renderAnimate"));
+    assert.ok(blackout.suggestions.includes("addRenderFunc"));
+    assert.ok(!blackout.suggestions.includes("renderAnimate"));
     assert.ok(!blackout.suggestions.includes("bisha"));
     const resource = c.fromText("有没有二尾的素材");
     assert.equal(resource.graph.nodes.length, 0); assert.match(resource.notes.join(""), /素材/);

@@ -1,14 +1,15 @@
 (function (root, factory) {
     var language = typeof module === "object" && module.exports ? require("./composer-language.js") : root.BvnComposerLanguage;
     var concepts = typeof module === "object" && module.exports ? require("../js/api-concepts.js") : root.BvnApiConcepts;
-    var api = factory(language, concepts);
+    var docs = typeof module === "object" && module.exports ? require("./composer-docs.js") : root.BvnComposerDocs;
+    var api = factory(language, concepts, docs);
     if (typeof module === "object" && module.exports) module.exports = api;
     else root.BvnComposer = api;
-}(typeof globalThis !== "undefined" ? globalThis : this, function (language, concepts) {
+}(typeof globalThis !== "undefined" ? globalThis : this, function (language, concepts, docs) {
     "use strict";
 
     // Update the composer.html asset versions with each demo release
-    var demoVersion = "0.14.25";
+    var demoVersion = "0.14.26";
     var versions = ["3.0", "3.3", "3.5", "3.6", "3.8开发"];
     var fighterDoc = "zh-cn/main-fighter-ctrlers/FighterCtrler";
     var mcDoc = "zh-cn/main-fighter-ctrlers/FighterMcCtrler";
@@ -114,7 +115,6 @@
         { key: "bisha", label: "开始必杀黑幕", owner: "FighterEffectCtrl", fields: [field("isSuper", "拉近镜头", "Boolean", false)], doc: effectDoc },
         { key: "endBisha", label: "结束必杀黑幕", owner: "FighterEffectCtrl", fields: [], doc: effectDoc },
         { key: "slowDown", label: "播放慢动作", owner: "FighterEffectCtrl", fields: [field("time", "持续秒数", "Number", "", true)], doc: effectDoc },
-        { key: "renderAnimate", label: "更新人物动画与判定", owner: "FighterMC", fields: [], doc: "zh-cn/core-object-classes/FighterMC" },
         { key: "addRenderFunc", label: "注册逐帧回调", owner: "FighterCtrler", since: "3.8开发", fields: [field("func", "已有回调函数名称", "Function", "", true)], doc: fighterDoc, hint: "填写已定义的函数名称；回调内容和更新时机需要按实际效果编写。" }
     ].forEach(function (item) { specs.push(Object.assign({ kind: "action", output: "void" }, item)); });
     specs.push({ key: "justHit", label: "攻击是否命中", kind: "value", owner: "FighterCtrler", output: "Boolean", fields: [field("hitId", "攻击 ID", "String", "", true), field("includeDefense", "计入被防御的命中", "Boolean", false)], doc: fighterDoc, words: "打中 击中 判断" });
@@ -248,6 +248,20 @@
     method("isAICtrl","是否由 AI 控制","FighterMain",mainDoc,[],"3.8开发","Boolean",{property:true});
     method("hasEnergy","是否能够支付耐力","FighterMain",mainDoc,[field("v","需要的耐力","Number",20,true),field("allowOverflow","允许耐力透支","Boolean",false)],null,"Boolean");
     [["getVecX","读取自身横向速度"],["getVecY","读取自身竖直速度"],["getDampingX","读取自身水平阻力"],["getDampingY","读取自身竖直阻力"]].forEach(function (row) {method(row[0],row[1],"FighterMain",baseDoc,[],null,"Number");});
+    var fighterMcDoc = "zh-cn/core-object-classes/FighterMC";
+    method("currentFrameName","读取当前动作帧标签","FighterMC",fighterMcDoc,[],null,"String",{property:true});
+    // Preserve existing semantic card keys; add documented signatures not already represented
+    var existingSpecs=specs.slice();
+    if (docs) docs.specs.forEach(function (entry) {
+        var existing=existingSpecs.some(function (s) {return s.owner === entry.owner && (s.member || s.key) === entry.member && s.kind === entry.kind && !!s.assignment === !!entry.assignment && (s.fields || []).length >= entry.fields.length;});
+        if (!existing) specs.push(entry);
+    });
+    var parents={FighterMain:["BaseGameSprite"],Assister:["BaseGameSprite"],FighterAttacker:["BaseGameSprite"],BaseGameSprite:["IGameSprite"],Bullet:["IGameSprite"]};
+    function accepts(actual,expected) {return actual === expected || (parents[actual] || []).some(function (type) {return accepts(type,expected);});}
+    var globalObjects={GameCtrl:'getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl").I',EffectCtrl:'getDefinitionByName("net.play5d.game.bvn.ctrl::EffectCtrl").I',GameState:'getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl").I.gameState',GameRunDataVO:'getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl").I.gameRunData',GameCamera:'getDefinitionByName("net.play5d.game.bvn.ctrl.game_ctrls::GameCtrl").I.gameState.camera'};
+    Array.from(new Set(specs.map(function (s) {return s.owner;}).filter(function (owner) {return owner && owner !== "IGameSprite";}))).forEach(function (owner) {
+        specs.push({key:"object_"+owner,label:globalObjects[owner] ? "取得全局 "+owner : "使用已有 "+owner+" 对象",kind:"root",output:owner,code:globalObjects[owner],referenceRoot:!globalObjects[owner],manualRoot:true,doc:(specs.find(function (s) {return s.owner === owner;}) || {}).doc,fields:globalObjects[owner] ? [] : [field("reference","已有对象变量名","Reference","",true)]});
+    });
     var catalog = Object.create(null);
     specs.forEach(function (spec) { catalog[spec.key] = spec; spec.fields = spec.fields || []; });
     specs.forEach(function (spec) {
@@ -295,7 +309,7 @@
             return terms.some(function (term) {return text.includes(term.toLowerCase());});
         });
     }
-    function available(spec, version) { return !spec.since || versions.indexOf(version) >= versions.indexOf(spec.since); }
+    function available(spec, version) { return (!spec.since || versions.indexOf(version) >= versions.indexOf(spec.since)) && (!spec.until || versions.indexOf(version) <= versions.indexOf(spec.until)); }
     function createGraph() { return { format: 1, revision: 4, context: null, version: "3.8开发", actor: "character", root: null, nextId: 1, nodes: [], edges: [], bubbles: [] }; }
     function nodeById(graph, id) { return graph.nodes.find(function (node) { return node.id === id; }); }
     function parameters(spec, values) {
@@ -322,7 +336,7 @@
         var source = nodeById(graph, from), target = nodeById(graph, to);
         if (!source || !target) return "连接的卡片不存在";
         if (from === to) return "不能把卡片连接到自身";
-        if (catalog[source.key].output !== catalog[target.key].owner) return "需要 " + (catalog[target.key].owner || "一个起点") + "，当前输出为 " + catalog[source.key].output;
+        if (!accepts(catalog[source.key].output,catalog[target.key].owner)) return "需要 " + (catalog[target.key].owner || "一个起点") + "，当前输出为 " + catalog[source.key].output;
         var current = source, visited = new Set();
         while (current) {
             if (current.id === to) return "连接会形成循环";
@@ -343,23 +357,24 @@
         var queue = [{ type: type, path: [] }], visited = new Set();
         while (queue.length) {
             var step = queue.shift();
-            if (step.type === target) return step.path;
+            if (step.type === target || target === "BaseGameSprite" && accepts(step.type,target)) return step.path;
             if (visited.has(step.type)) continue;
             visited.add(step.type);
-            specs.filter(function (spec) { return spec.kind === "object" && (!spec.manualPath || allowManual) && spec.owner === step.type && available(spec, version); }).forEach(function (spec) {
+            specs.filter(function (spec) { return spec.kind === "object" && (!spec.manualPath || allowManual && !spec.documented) && accepts(step.type,spec.owner) && available(spec, version); }).forEach(function (spec) {
                 queue.push({ type: spec.output, path: step.path.concat(spec.key) });
             });
         }
         return null;
     }
-    function attachPath(graph, node, rootKey) {
+    function attachPath(graph, node, rootKey, allowManual) {
         var candidates = rootKey || graph.root ? [rootKey || graph.root] : actors[graph.actor].roots;
-        var routes = candidates.map(function (key) { return { root: catalog[key], path: findPath(catalog[key].output, catalog[node.key].owner, graph.version) }; }).filter(function (route) { return route.path !== null; });
+        var routes = candidates.map(function (key) { return { root: catalog[key], path: findPath(catalog[key].output, catalog[node.key].owner, graph.version, allowManual !== false) }; }).filter(function (route) { return route.path !== null; });
         // Older character versions expose current attributes through the documented main object helper
         if (!routes.length && graph.actor === "character" && !rootKey && !graph.root) {
             var fallbackPath = findPath("FighterMain", catalog[node.key].owner, graph.version);
             if (fallbackPath !== null) routes.push({ root: catalog.main, path: fallbackPath });
         }
+        if (!routes.length && allowManual !== false && catalog["object_"+catalog[node.key].owner]) routes.push({root:catalog["object_"+catalog[node.key].owner],path:[]});
         routes.sort(function (a, b) { return a.path.length - b.path.length; });
         if (!routes.length) throw new Error(actors[graph.actor].label + "在 " + graph.version + " 中没有可通往 " + catalog[node.key].owner + " 的调用入口");
         var rootSpec = routes[0].root, path = routes[0].path;
@@ -377,6 +392,8 @@
         return source;
     }
     function usable(spec, actor, version) {
+        if (spec.kind === "root" && spec.manualRoot) return true;
+        if (spec.documented) return true;
         if (spec.kind === "root") return actors[actor].roots.includes(spec.key) || (actor === "character" && spec.key === "main");
         var roots = actors[actor].roots.slice();
         if (actor === "character") roots.push("main");
@@ -409,7 +426,7 @@
             if (catalog[key].key === "goFrame" && old.semantic === "goFrame") n.params = Object.assign({ isPlay: !/GotoAndStop$/.test(old.key), playFrame: 0 }, n.params);
             n.params = parameters(catalog[key], n.params);
             try {
-                var source = attachPath(graph, n);
+                var source = attachPath(graph, n, null, false);
                 if (source.key === "getHitVO" && hitIds.has(n.id)) source.params.id = hitIds.get(n.id);
             } catch (error) { notes.push(error.message); }
         });
@@ -581,6 +598,17 @@
         }
     }
     function literal(value, field) {
+        if (field.allowNull && value === "null") return "null";
+        if (field.type === "Reference") {
+            if (!/^[a-zA-Z_$][\w$]*(?:\.[a-zA-Z_$][\w$]*)*$/.test(String(value)) || /^(?:null|undefined|true|false|this)$/.test(String(value))) throw new Error("请填写"+field.label+"（变量名或对象属性路径）");
+            return String(value);
+        }
+        if (field.type === "VariadicReference") return String(value).split(",").map(function (item) {return literal(item.trim(),{type:"Class",label:field.label});}).join(", ");
+        if (field.type === "Argument") {
+            if (value === "NaN") return "NaN";
+            try {var data=JSON.parse(String(value));if (data !== null && !["Object","Array","*"].includes(field.argumentType)) throw new Error("需要对象引用");if (field.argumentType === "Array" && data !== null && !Array.isArray(data)) throw new Error("需要数组");return JSON.stringify(data).replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");} catch (error) {}
+            return literal(value,{type:"Reference",label:field.label});
+        }
         if (field.type === "ObjectConfig") {
             if (value === "" && field.required) throw new Error("请填写"+field.label);
             if (value === "" || value === "null") return "null";
@@ -621,9 +649,9 @@
             if (value !== true && value !== false) throw new Error(field.label + "必须为布尔值");
             return String(value);
         }
-        if (field.type === "Function") {
+        if (field.type === "Function" || field.type === "Class") {
             if (!String(value).trim()) throw new Error("请填写" + field.label);
-            if (!/^[a-zA-Z_$][\w$]*(?:\.[a-zA-Z_$][\w$]*)*$/.test(String(value))) throw new Error(field.label + "应填写函数名称");
+            if (!/^[a-zA-Z_$][\w$]*(?:\.[a-zA-Z_$][\w$]*)*$/.test(String(value))) throw new Error(field.label + (field.type === "Class" ? "应填写链接类名" : "应填写函数名称"));
             return String(value);
         }
         if (value === "" || value === null || !/^(?:-?(?:\d+(?:\.\d*)?|\.\d+)|0x[\da-f]+)$/i.test(String(value))) throw new Error("请为" + field.label + "填写数值");
@@ -654,11 +682,11 @@
             if (!available(spec, graph.version)) throw new Error(spec.key + " 需要 " + spec.since + " 起的版本");
             if (visited.has(id)) throw new Error("连接中存在循环");
             visited.add(id);
-            if (spec.kind === "root") { if (node.key === "main") usedMain = true; return spec.code; }
+            if (spec.kind === "root") { if (node.key === "main") usedMain = true; return spec.referenceRoot ? literal(node.params.reference,spec.fields[0]) : spec.code; }
             var edge = graph.edges.find(function (e) { return e.to === id; });
             if (!edge) throw new Error(spec.key + " 尚未连接 " + spec.owner);
             var source = nodeById(graph, edge.from);
-            if (!source || catalog[source.key].output !== spec.owner) throw new Error(spec.key + " 的对象类型不匹配");
+            if (!source || !accepts(catalog[source.key].output,spec.owner)) throw new Error(spec.key + " 的对象类型不匹配");
             var owner = expression(edge.from, visited);
             if (spec.dynamicOwner || catalog[source.key].nullable) {
                 if (!scope.bindings.has(edge.from)) {
@@ -794,7 +822,10 @@
         graph.nodes.filter(function (n) { return !n.container && !releaseValues.has(n.id) && catalog[n.key].kind === "value"; }).forEach(function (n, i) {
             startScope();
             var value = attempt(function () { return expression(n.id, new Set()); });
-            if (value && scope.guards.length) value = scope.guards.join(" && ") + " && (" + value + ")";
+            if (value && scope.guards.length) {
+                var type=catalog[n.key].output, fallback=type === "Boolean" ? "false" : type === "Number" ? "NaN" : type === "int" || type === "uint" ? "0" : "null";
+                value = "("+scope.guards.join(" && ")+") ? ("+value+") : "+fallback;
+            }
             if (value && scope.declarations.length) lines.push(scope.declarations.join("\n"));
             if (value) lines.push("var value" + (i + 1) + ":" + catalog[n.key].output + " = " + value + ";");
         });
@@ -848,7 +879,7 @@
             if (repeat && key === "getEnergy" && ["3.0", "3.3", "3.5"].includes(graph.version)) key = "energy";
             if (key === "getEnergy" && graph.root === "main") key = "energy";
             var condition = addNode(graph, contextualKey(key, graph.actor, {}), {params:row.params || {}, x:35, y:260});
-            try {attachPath(graph,condition);} catch (error) {notes.push(error.message);}
+            try {attachPath(graph,condition,null,false);} catch (error) {notes.push(error.message);}
             if (!result.blocked) {
                 place(graph, condition.id, row.block.id, "condition");
                 updateCondition(graph,row.block.id,condition.id,{operator:row.operator,value:row.value,join:row.join || "and"});
@@ -868,7 +899,7 @@
             }
             var node = addNode(graph, contextualKey(key, graph.actor, params), { params: params, x: 40, y: 260 + index * 135 });
             try {
-                var source = attachPath(graph, node, requestedRoot);
+                var source = attachPath(graph, node, requestedRoot, !!action.explicit);
                 if (action.hitId && source.key === "getHitVO") source.params.id = action.hitId;
             } catch (error) { notes.push(error.message); }
             if (action.block) place(graph, node.id, action.block.id, "actions");
@@ -882,7 +913,7 @@
         (result.values || []).forEach(function (value, index) {
             var key = value.key === "getEnergy" && graph.root === "main" ? "energy" : value.key;
             var node = addNode(graph, contextualKey(key, graph.actor, value.params || {}), { params: value.params || {}, x: 40, y: 260 + index * 135 });
-            try { attachPath(graph, node); } catch (error) { notes.push(error.message); }
+            try { attachPath(graph, node, null, true); } catch (error) { notes.push(error.message); }
         });
         var suggestions = (result.suggestions || []).map(function (key) { return contextualKey(key, graph.actor, {}); }).filter(function (key, index, keys) { return catalog[key] && keys.indexOf(key) === index && usable(catalog[key], graph.actor, graph.version); });
         return { graph: graph, warnings: result.warnings || [], required: result.required || [], notes: Array.from(new Set(notes)), suggestions: suggestions, matches: Array.from(new Set(requestedConditions.map(function (r) {return r.evidence;}).concat(result.actions.map(function (a) { return a.evidence; })))) };

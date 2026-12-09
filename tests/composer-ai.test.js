@@ -313,9 +313,9 @@ test("GenerateContent discovery, authentication, request shape and output are na
     assert.throws(()=>ai.readOutput({candidates:[{finishReason:"MAX_TOKENS"}]},"gemini"),/长度/);
 });
 
-test("compact prompts cut the interface payload without dropping available interfaces or fields",()=>{
+test("compact online prompts retain semantic interfaces and their fields",()=>{
     const parsed=JSON.parse(ai.prompt(core,"a","3.8开发","character",core.fromText("a"),[]).user);
-    const available=core.specs.filter(s=>core.available(s,"3.8开发")&&core.usable(s,"character","3.8开发")&&s.kind!=="root"&&(s.kind!=="object"||s.fields.length||s.manualPath));
+    const available=core.specs.filter(s=>core.available(s,"3.8开发")&&core.usable(s,"character","3.8开发")&&s.kind!=="root"&&!s.documented&&(s.kind!=="object"||s.fields.length||s.manualPath));
     assert.equal(parsed.interfaces.length,available.length);
     assert.ok(JSON.stringify(parsed.interfaces).length < 40000);
     const jump=parsed.interfaces.find(s=>s.api==="gotoAndPlay");assert.equal(jump.arguments.name.type,"String");

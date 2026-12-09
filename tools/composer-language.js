@@ -282,8 +282,8 @@
         if (/冷却|\bCD\b/i.test(intentText)) suggest(["setCD"]);
         if (/攻击面|伤害|攻击力|硬直/.test(intentText)) suggest(["getHitVO", "setPower", "setHurtTime"]);
         if (/黑幕|黑屏/.test(intentText) && !blackoutLogic) suggest(["bisha", "endBisha"]);
-        if (blackoutLogic) suggest(["addRenderFunc", "renderAnimate"]);
-        if (/render|逐帧|每帧/i.test(intentText)) suggest(["addRenderFunc", "renderAnimate"]);
+        if (blackoutLogic) suggest(["addRenderFunc"]);
+        if (/render|逐帧|每帧/i.test(intentText)) suggest(["addRenderFunc"]);
         if (diagnostic || blackoutLogic || /addRenderFunc/.test(intentText)) {
             result.notes.push(blackoutLogic ? "黑幕中的动画与判定涉及更新时机，请结合动作帧脚本查看相关接口" : "排查需要对应的帧脚本和触发时机，可先查看下方相关接口");
             return result;

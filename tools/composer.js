@@ -67,7 +67,7 @@
     }
     function summary(node) {
         var spec = api.catalog[node.key];
-        if (spec.kind === "root") return spec.code;
+        if (spec.kind === "root") return spec.referenceRoot ? node.params.reference || "填写已有对象变量名" : spec.code;
         if (spec.computedMember) return node.params.action + " = " + (spec.nullAssignment ? "null" : JSON.stringify(node.params.frame));
         if (spec.assignment) return spec.member + " " + (spec.operator || "=") + " " + String(node.params.value);
         return (spec.member || spec.key) + (spec.property ? "" : "(" + spec.fields.map(function (f) {
@@ -411,8 +411,10 @@
             if (field.type === "Boolean") {
                 host.appendChild(checkbox(field.label,node.params[field.key] === true,function (checked) {update(function () {node.params[field.key]=checked;});})); return;
             }
-            var label = el("label", "", field.label); label.appendChild(el("span", "field-type", field.type));
+            var label = el("label", "", field.label); label.appendChild(el("span", "field-type", field.argumentType || field.type));
             var input = el("input"); input.value = node.params[field.key]; input.type = "text"; input.autocomplete = "off";
+            if (field.type === "Reference") input.placeholder="已有对象变量名";
+            if (field.type === "Argument") input.placeholder=["Object","Array","*"].includes(field.argumentType) ? "JSON数据或已有变量名" : "已有对象变量名";
             input.setAttribute("aria-label", field.label); input.addEventListener("focus", remember);
             input.addEventListener("input", function () {
                 node.params[field.key] = input.value;
@@ -485,8 +487,8 @@
     $("blueprint").addEventListener("toggle",function () {if (this.open) requestAnimationFrame(fit);});
     $("export-ai").addEventListener("click",function () {
         var text=$("prompt").value, result=api.fromText(text,graph.version,graph.actor);
-        var pack=window.BvnComposerAI.prompt(api,text,graph.version,graph.actor,result);
-        var output={toolVersion:api.demoVersion,notice:"精选接口约束，并非完整游戏源码。生成后需核对版本和放置帧，并在游戏中验证",system:pack.system,user:JSON.parse(pack.user)};
+        var pack=window.BvnComposerAI.prompt(api,text,graph.version,graph.actor,result,[],true);
+        var output={toolVersion:api.demoVersion,notice:"文档接口约束，并非完整游戏源码。生成后需核对版本和放置帧，并在游戏中验证",system:pack.system,user:JSON.parse(pack.user)};
         var url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:"application/json;charset=utf-8"}));
         var link=el("a");link.href=url;link.download="bvn-composer-request.json";link.click();setTimeout(function () {URL.revokeObjectURL(url);},1000);
     });
